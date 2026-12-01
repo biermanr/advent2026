@@ -1,23 +1,27 @@
 use std::path::Path;
 use std::collections::HashMap;
 
-pub fn part1(data_path: &Path) -> u32 {
-    let item_id_list = std::fs::read_to_string(data_path).unwrap();
-
-    // Manually make a "Counter" hashmap
+fn count_items(item_id_list: &str) -> Vec<(&str, i32)> {
     let mut item_id_counts = HashMap::new();
     for line in item_id_list.lines() {
         *item_id_counts.entry(line).or_insert(0) += 1;
     }
 
-    // Shadow the item_id_counts to collect into a vector so we can sort
-    let mut item_id_counts: Vec<_> = item_id_counts.iter().collect();
+    item_id_counts.into_iter().collect()
+}
+
+pub fn part1(data_path: &Path) -> u32 {
+    let item_id_list = std::fs::read_to_string(data_path).unwrap();
+    let mut item_id_counts = count_items(&item_id_list);
     item_id_counts.sort_by_key(|v| -v.1);
+    item_id_counts.iter().map(|v| v.0.parse::<u32>().unwrap()).take(3).product()
+}
 
-    // Calculate the product result of the 3 most common elements
-    let result = item_id_counts.iter().map(|v| v.0.parse::<u32>().unwrap()).take(3).product();
-
-    result
+pub fn part2(data_path: &Path) -> u32 {
+    let item_id_list = std::fs::read_to_string(data_path).unwrap();
+    let mut item_id_counts = count_items(&item_id_list);
+    item_id_counts.sort_by_key(|v| v.1);
+    item_id_counts.iter().map(|v| v.0.parse::<u32>().unwrap()).take(3).product()
 }
 
 // Test the run function
@@ -67,5 +71,12 @@ mod tests {
         let (_d, _f, test_path) = create_test_file();
         let result = part1(&test_path);
         assert_eq!(result, 186276);
+    }
+
+    #[test]
+    fn test_part2() {
+        let (_d, _f, test_path) = create_test_file();
+        let result = part2(&test_path);
+        assert_eq!(result, 193050);
     }
 }

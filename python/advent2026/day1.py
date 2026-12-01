@@ -2,10 +2,14 @@ import pathlib
 import collections
 import math
 
-def part1(f_path: pathlib.Path) -> int:
+def count_items(f_path: pathlib.Path) -> collections.Counter[str]:
     with open(f_path) as f_in:
-        item_id_counts = collections.Counter(f_in.readlines())
+        return collections.Counter(f_in.readlines())
 
-    # slight savings, only need to parse the 3 most common item_ids to int
+def part1(f_path: pathlib.Path) -> int:
+    item_id_counts = count_items(f_path)
     return math.prod(int(item_id) for item_id,_ in item_id_counts.most_common(3))
 
+def part2(f_path: pathlib.Path) -> int:
+    item_id_counts = count_items(f_path)
+    return math.prod(int(item_id) for item_id,_ in item_id_counts.most_common()[:-4:-1]) # Hack since there is no Counter.least_common 

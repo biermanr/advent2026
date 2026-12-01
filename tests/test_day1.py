@@ -33,3 +33,5 @@ def data_path(tmp_path):
 def test_py_day1_part1(data_path):
     assert advent2026.day1.part1(data_path) == 186276
 
+def test_py_day1_part2(data_path):
+    assert advent2026.day1.part2(data_path) == 193050
