@@ -3,6 +3,7 @@ from advent2026 import advent2026 as rs_advent2026
 import argparse
 import time
 import contextlib
+import pathlib
 
 @contextlib.contextmanager
 def timer():
@@ -23,7 +24,8 @@ def main():
     for day, language, funcs in days:
         for part,func in enumerate(funcs):
             with timer():
-                result = func(f"{args.data}/day{day}.txt")
+                data_path = pathlib.Path(f"{args.data}/day{day}.txt")
+                result = func(data_path)
                 print(f"Day {day} part {part+1} result {result} using language {language}", end=" ")
 
 if __name__ == "__main__":

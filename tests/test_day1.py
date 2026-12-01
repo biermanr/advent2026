@@ -35,3 +35,19 @@ def test_py_day1_part1(data_path):
 
 def test_py_day1_part2(data_path):
     assert advent2026.day1.part2(data_path) == 193050
+
+def test_py_missing_data():
+    with pytest.raises(FileNotFoundError):
+        advent2026.day1.part1("missing_file.txt")
+
+    with pytest.raises(FileNotFoundError):
+        advent2026.day1.part2("missing_file.txt")
+
+def test_rs_missing_data():
+    from advent2026 import advent2026 as rs_advent2026
+
+    with pytest.raises(FileNotFoundError):
+        rs_advent2026.day1_part1("missing_file.txt")
+
+    with pytest.raises(FileNotFoundError):
+        rs_advent2026.day1_part2("missing_file.txt")

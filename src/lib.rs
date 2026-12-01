@@ -1,16 +1,18 @@
 use pyo3::prelude::*;
-use std::path::Path;
+use std::path::PathBuf;
 
 mod days;
 
+#[allow(clippy::needless_pass_by_value)]
 #[pyfunction]
-fn day1_part1(data_path: &str) -> PyResult<u32> {
-    Ok(days::day1::part1(Path::new(data_path)))
+fn day1_part1(data_path: PathBuf) -> PyResult<u32> {
+    Ok(days::day1::part1(&data_path)?)
 }
 
+#[allow(clippy::needless_pass_by_value)]
 #[pyfunction]
-fn day1_part2(data_path: &str) -> PyResult<u32> {
-    Ok(days::day1::part2(Path::new(data_path)))
+fn day1_part2(data_path: PathBuf) -> PyResult<u32> {
+    Ok(days::day1::part2(&data_path))
 }
 
 #[pymodule]
