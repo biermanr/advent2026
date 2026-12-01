@@ -1,0 +1,18 @@
+[package]
+name = "advent2026"
+version = "0.1.0"
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+name = "advent2026"
+crate-type = ["cdylib"]
+doc-test = false
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"
+nursery = "warn"
+
+[dependencies]
+pyo3 = "0.30.1"
