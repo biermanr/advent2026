@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "advent2026"
 version = "0.1.0"
-requires-python = ">=3.7"
+requires-python = ">=3.9"
 classifiers = [
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
