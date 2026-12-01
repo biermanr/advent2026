@@ -1,0 +1,30 @@
+import advent2026 as py_advent2026
+from advent2026 import advent2026 as rs_advent2026
+import argparse
+import time
+import contextlib
+
+@contextlib.contextmanager
+def timer():
+    start = time.perf_counter()
+    yield
+    print(f"({(time.perf_counter() - start)*1000:.2f}ms)")
+
+def main():
+    parser = argparse.ArgumentParser(description="Run all days of Advent of Code 2026")
+    parser.add_argument("--data", type=str, default="data", help="Folder containing input data files like data/ where it expects to find data/day1.txt data/day2.txt etc.")
+    args = parser.parse_args()
+
+    days = [
+        (1, "rust", [rs_advent2026.day1_part1]),
+        (1, "python", [py_advent2026.day1.part1]),
+    ]
+
+    for day, language, funcs in days:
+        for part,func in enumerate(funcs):
+            with timer():
+                result = func(f"{args.data}/day{day}.txt")
+                print(f"Day {day} part {part+1} result {result} using language {language}", end=" ")
+
+if __name__ == "__main__":
+    main()

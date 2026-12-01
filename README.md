@@ -10,6 +10,3 @@ Goal is to do everything by hand and then use AI for review.
 Run `maturin develop` to build the rust extensions and install the package in the virtual environment (or `maturin develop --release`).
 
 To get the timings run `advent2026_run_all`
-
-Created GHA CI with:
-`maturin generate-ci github > .github/workflows/CI.yml`

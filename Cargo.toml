@@ -16,3 +16,4 @@ nursery = "warn"
 
 [dependencies]
 pyo3 = "0.30.1"
+tempfile = "3.27.0"
