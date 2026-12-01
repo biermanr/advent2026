@@ -1,27 +1,25 @@
 use std::path::Path;
 use std::collections::HashMap;
 
-fn count_items(item_id_list: &str) -> Vec<(&str, i32)> {
+fn items_sorted_by_count(item_id_list: &str) -> Vec<u32> {
     let mut item_id_counts = HashMap::new();
     for line in item_id_list.lines() {
         *item_id_counts.entry(line).or_insert(0) += 1;
     }
 
-    item_id_counts.into_iter().collect()
+    let mut item_id_counts: Vec<_> = item_id_counts.iter().collect();
+    item_id_counts.sort_by_key(|v| v.1);
+    item_id_counts.iter().map(|v| v.0.parse::<u32>().unwrap()).collect()
 }
 
 pub fn part1(data_path: &Path) -> u32 {
     let item_id_list = std::fs::read_to_string(data_path).unwrap();
-    let mut item_id_counts = count_items(&item_id_list);
-    item_id_counts.sort_by_key(|v| -v.1);
-    item_id_counts.iter().map(|v| v.0.parse::<u32>().unwrap()).take(3).product()
+    items_sorted_by_count(&item_id_list).iter().rev().take(3).product()
 }
 
 pub fn part2(data_path: &Path) -> u32 {
     let item_id_list = std::fs::read_to_string(data_path).unwrap();
-    let mut item_id_counts = count_items(&item_id_list);
-    item_id_counts.sort_by_key(|v| v.1);
-    item_id_counts.iter().map(|v| v.0.parse::<u32>().unwrap()).take(3).product()
+    items_sorted_by_count(&item_id_list).iter().take(3).product()
 }
 
 // Test the run function
