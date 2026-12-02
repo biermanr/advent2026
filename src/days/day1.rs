@@ -12,14 +12,14 @@ fn items_sorted_by_count(item_id_list: &str) -> Vec<u32> {
     item_id_counts.iter().map(|v| v.0.parse::<u32>().unwrap()).collect()
 }
 
-pub fn part1(data_path: &Path) -> u32 {
-    let item_id_list = std::fs::read_to_string(data_path).unwrap();
-    items_sorted_by_count(&item_id_list).iter().rev().take(3).product()
+pub fn part1(data_path: &Path) -> Result<u32, std::io::Error> {
+    let item_id_list = std::fs::read_to_string(data_path)?;
+    Ok(items_sorted_by_count(&item_id_list).iter().rev().take(3).product())
 }
 
-pub fn part2(data_path: &Path) -> u32 {
-    let item_id_list = std::fs::read_to_string(data_path).unwrap();
-    items_sorted_by_count(&item_id_list).iter().take(3).product()
+pub fn part2(data_path: &Path) -> Result<u32, std::io::Error> {
+    let item_id_list = std::fs::read_to_string(data_path)?;
+    Ok(items_sorted_by_count(&item_id_list).iter().take(3).product())
 }
 
 // Test the run function
@@ -67,14 +67,14 @@ mod tests {
     #[test]
     fn test_part1() {
         let (_d, _f, test_path) = create_test_file();
-        let result = part1(&test_path);
+        let result = part1(&test_path).expect("Error reading test file");
         assert_eq!(result, 186276);
     }
 
     #[test]
     fn test_part2() {
         let (_d, _f, test_path) = create_test_file();
-        let result = part2(&test_path);
+        let result = part2(&test_path).expect("Error reading test file");
         assert_eq!(result, 193050);
     }
 }
