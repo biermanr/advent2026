@@ -1,13 +1,13 @@
 use std::path::Path;
 
 fn calculate_distance(program: &str) -> u32 {
-    let mut waypoints = "oygbvr".chars().cycle();
+    let mut waypoints = "oygbvr".chars().cycle(); // note moved r to the back for the first iteration
     let mut distance = 0;
 
     for current_waypoint in program.trim().chars() {
         loop {
             distance += 1;
-            if Some(current_waypoint) == waypoints.next() { break };
+            if Some(current_waypoint) == waypoints.next() { break }
         }
     }
 
