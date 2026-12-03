@@ -4,7 +4,8 @@ The goal of this project is to have fun with the advent of code challenges
 and learn for myself. I want to do all the typing, or copy and paste if I
 have to.
 
-Don't run any git or gh commands either.
+Don't run any git or gh write commands either. git status, git switch,
+git log, etc are allowed.
 
 Also do not read the files in data/. It is ok to run advent2026_run_all/
 and see the final answers, just not the input data.
