@@ -1,26 +1,17 @@
 use std::path::Path;
 
 fn calculate_distance(program: &str) -> u32 {
-    let ORDER = "roygbv"; // TODO: Make static global variable
+    let mut waypoints = "oygbvr".chars().cycle();
     let mut distance = 0;
-    let mut prev_waypoint_index = 0;
 
-    for current_waypoint in program.chars() {
-        if let Some(current_waypoint_index) = ORDER.chars().position(|c| c == current_waypoint) {
-
-            if current_waypoint_index == prev_waypoint_index {
-                distance += ORDER.len();
-            } else if current_waypoint_index > prev_waypoint_index {
-                distance += current_waypoint_index - prev_waypoint_index;
-            } else {
-                distance += ORDER.len() + current_waypoint_index - prev_waypoint_index;
-            }
-
-            prev_waypoint_index = current_waypoint_index;
+    for current_waypoint in program.trim().chars() {
+        loop {
+            distance += 1;
+            if Some(current_waypoint) == waypoints.next() { break };
         }
     }
 
-    distance.try_into().unwrap() // TODO: all the indices are usize, this is needed for u32 conversion. Better approach?
+    distance
 }
 
 pub fn part1(data_path: &Path) -> Result<u32, std::io::Error> {
