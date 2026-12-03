@@ -27,12 +27,7 @@ pub fn part2(data_path: &Path) -> Result<u32, std::io::Error> {
     let optimal_waypoint_order = "rvbgyo";
 
     let mut program: Vec<_> = program.chars().collect();
-    program.sort_by(|a,b| 
-        optimal_waypoint_order.chars().position(|c| *a == c).unwrap().cmp(
-            &optimal_waypoint_order.chars().position(|c| *b == c).unwrap()
-        )
-    );
-
+    program.sort_by_key(|c| optimal_waypoint_order.find(*c));
     let program: String = program.iter().collect();
 
     Ok(calculate_distance(&program))
