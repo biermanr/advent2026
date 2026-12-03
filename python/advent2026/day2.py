@@ -1,23 +1,14 @@
 import pathlib
-
-ORDER="roygbv"
+import itertools
 
 def compute_distance(program: str) -> int:
     distance = 0
+    waypoints = itertools.cycle("oygbvr") # NOTE: r moved to the back to get the "next" color match behavior
 
-    prev_waypoint = "r"
     for curr_waypoint in program:
-        prev_index = ORDER.index(prev_waypoint)
-        curr_index = ORDER.index(curr_waypoint)
-
-        if prev_index == curr_index:
-            distance += len(ORDER)
-        elif prev_index < curr_index:
-            distance += curr_index-prev_index
-        else:
-            distance += len(ORDER)-prev_index+curr_index
-
-        prev_waypoint = curr_waypoint
+        distance += 1 # we always take at least one step because of the next in the compare
+        while curr_waypoint != next(waypoints):
+            distance += 1
 
     return distance
 

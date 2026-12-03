@@ -20,12 +20,17 @@ def part1(f_path: pathlib.Path) -> int:
             max_s = min(w-i, h-j)
 
             for s in range(1,max_s):
-                top_right  = grid[j][i+s] == '#'
-                bot_right = grid[j+s][i+s] == '#'
-                bot_left = grid[j+s][i] == '#'
 
-                if all((top_right, bot_right, bot_left)):
-                    num_squares += 1
+                if grid[j][i+s] != '#':
+                    continue
+
+                if grid[j+s][i+s] != '#':
+                    continue
+
+                if grid[j+s][i] != '#':
+                    continue
+
+                num_squares += 1
 
     return num_squares
 
