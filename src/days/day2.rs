@@ -1,12 +1,35 @@
 use std::path::Path;
 
+fn calculate_distance(program: &str) -> u32 {
+    let ORDER = "roygbv"; // TODO: Make static global variable
+    let mut distance = 0;
+    let mut prev_waypoint_index = 0;
+
+    for current_waypoint in program.chars() {
+        if let Some(current_waypoint_index) = ORDER.chars().position(|c| c == current_waypoint) {
+
+            if current_waypoint_index == prev_waypoint_index {
+                distance += ORDER.len();
+            } else if current_waypoint_index > prev_waypoint_index {
+                distance += current_waypoint_index - prev_waypoint_index;
+            } else {
+                distance += ORDER.len() + current_waypoint_index - prev_waypoint_index;
+            }
+
+            prev_waypoint_index = current_waypoint_index;
+        }
+    }
+
+    distance.try_into().unwrap() // TODO: all the indices are usize, this is needed for u32 conversion. Better approach?
+}
+
 pub fn part1(data_path: &Path) -> Result<u32, std::io::Error> {
-    let item_id_list = std::fs::read_to_string(data_path)?;
-    Ok(0)
+    let program = std::fs::read_to_string(data_path)?;
+    Ok(calculate_distance(&program))
 }
 
 pub fn part2(data_path: &Path) -> Result<u32, std::io::Error> {
-    let item_id_list = std::fs::read_to_string(data_path)?;
+    let program = std::fs::read_to_string(data_path)?;
     Ok(0)
 }
 
@@ -35,4 +58,14 @@ mod tests {
         let result = part1(&test_path).expect("Error reading test file");
         assert_eq!(result, 16);
     }
+
+    /*
+    // TODO: Make the test function take the test string as input
+    #[test]
+    fn test_part2() {
+        let (_d, _f, test_path) = create_test_file();
+        let result = part2(&test_path).expect("Error reading test file");
+        assert_eq!(result, 16);
+    }
+    */
 }
