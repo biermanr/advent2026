@@ -1,13 +1,12 @@
 import pathlib
 
 def find_min_operations(barcode) -> int:
+    """Return the minimum number of operations."""
 
-    # Try to find repeating k-mers starting from k = 1-mer up to the full length
-    for k in range(1, len(barcode)+1):
+    def _k_length_solution_exists(k) -> bool:
+        """Helper function so I can return early on mismatches."""
 
-        # Create a k-mer that we"ll compare against the barcode
         kmer = ["?"]*k
-        fit = True
 
         # Read the barcode in k-mer sized chunks and check for violations in the kmer
         for i in range(0, len(barcode), k):
@@ -30,12 +29,18 @@ def find_min_operations(barcode) -> int:
                     kmer[j] = barcode[i+j]
                     continue
 
-                # Otherwise the barcode and kmer must not match and neither is "?" so the kmer doesn"t work
-                fit = False
+                # Otherwise the barcode and kmer disagree and neither is "?" so this kmer doesn't work
+                return False
 
-        # The kmer fit, return the k
-        if fit:
+        return True
+
+    # Try to find repeating k-mers starting from k = 1-mer up to the full length minus one
+    for k in range(1, len(barcode)):
+        if _k_length_solution_exists(k):
             return k
+
+    # If no k-mer smaller than the barcode length has been found, then we require len(barcode) instructions
+    return len(barcode)
 
 
 def part1(f_path: pathlib.Path) -> int:

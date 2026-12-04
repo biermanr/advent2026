@@ -53,5 +53,5 @@ def test_py_day4_part1(create_input_file, barcodes, num_instructions):
         ),
     ]
 )
-def test_py_day4_part1(create_input_file, barcodes, num_instructions):
+def test_py_day4_part2(create_input_file, barcodes, num_instructions):
     assert advent2026.day4.part2(create_input_file(barcodes)) == num_instructions
