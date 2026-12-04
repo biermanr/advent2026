@@ -12,9 +12,9 @@ def find_min_operations(barcode) -> int:
         for i in range(0, len(barcode), k):
             for j in range(k):
 
-                # If we"re past the end of the barcode then we"re good
+                # If we"re past the end of the barcode then the kmer must have entirely fit
                 if i+j >= len(barcode):
-                    continue
+                    return True
 
                 # If the barcode has a ? here then it will fit the kmer
                 if barcode[i+j] == "?":
