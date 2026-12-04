@@ -5,20 +5,20 @@ def find_min_operations(barcode) -> int:
     # Try to find repeating k-mers starting from k = 1-mer up to the full length
     for k in range(1, len(barcode)+1):
 
-        # Create a k-mer that we'll compare against the barcode
-        kmer = ['?']*k
+        # Create a k-mer that we"ll compare against the barcode
+        kmer = ["?"]*k
         fit = True
 
         # Read the barcode in k-mer sized chunks and check for violations in the kmer
         for i in range(0, len(barcode), k):
             for j in range(k):
 
-                # If we're past the end of the barcode then we're good
+                # If we"re past the end of the barcode then we"re good
                 if i+j >= len(barcode):
                     continue
 
                 # If the barcode has a ? here then it will fit the kmer
-                if barcode[i+j] == '?':
+                if barcode[i+j] == "?":
                     continue
 
                 # If the barcode and the kmer match at this position then the kmer fits
@@ -26,11 +26,11 @@ def find_min_operations(barcode) -> int:
                     continue
 
                 # If the kmer is still undecided at this position then set it to the barcode
-                if kmer[j] == '?':
+                if kmer[j] == "?":
                     kmer[j] = barcode[i+j]
                     continue
 
-                # Otherwise the barcode and kmer must not match and neither is '?' so the kmer doesn't work
+                # Otherwise the barcode and kmer must not match and neither is "?" so the kmer doesn"t work
                 fit = False
 
         # The kmer fit, return the k
@@ -45,6 +45,5 @@ def part1(f_path: pathlib.Path) -> int:
 
 def part2(f_path: pathlib.Path) -> int:
     with open(f_path) as f_in:
-        pass
-
-    return 0
+        barcode = "".join(l.strip() for l in f_in.readlines())
+        return find_min_operations(barcode)
