@@ -22,6 +22,7 @@ def main():
         (2, "rust", [rs_advent2026.day2_part1, rs_advent2026.day2_part2]),
         (2, "python", [py_advent2026.day2.part1, py_advent2026.day2.part2]),
         (3, "python", [py_advent2026.day3.part1, py_advent2026.day3.part2]),
+        (4, "python", [py_advent2026.day4.part1]),
     ]
 
     for day, language, funcs in days:
