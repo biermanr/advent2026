@@ -1,6 +1,6 @@
 use std::path::Path;
 
-fn helper(barcode: &str, k: usize) -> bool {
+fn helper(barcode: &Vec<char>, k: usize) -> bool {
     let mut kmer = vec!['?'; k];
 
     // Step through the starting point
@@ -13,17 +13,15 @@ fn helper(barcode: &str, k: usize) -> bool {
                 return true;
             }
 
-            let barcode_char = barcode.chars().nth(i+j).expect("Out of bounds");
-
             // If the barcode has a ? then it will match the kmer
-            if barcode_char == '?' { continue; }
+            if barcode[i+j] == '?' { continue; }
 
             // If the barcode and kmer match then we're ok
-            if barcode_char == kmer[j] { continue; }
+            if barcode[i+j] == kmer[j] { continue; }
 
             // If the kmer is ? then we can set it to the barcode
             if kmer[j] == '?' {
-                kmer[j] = barcode_char;
+                kmer[j] = barcode[i+j];
                 continue;
             }
 
@@ -36,8 +34,10 @@ fn helper(barcode: &str, k: usize) -> bool {
 
 fn find_min_operations(barcode: &str) -> usize {
 
+    let barcode: Vec<_> = barcode.chars().collect();
+
     for k in 1..barcode.len() {
-        if helper(barcode, k) {
+        if helper(&barcode, k) {
             return k;
         }
     }
