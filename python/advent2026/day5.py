@@ -1,31 +1,30 @@
-import abc
 import pathlib
 import itertools
+from collections.abc import Callable
 
-class Button(abc.ABC):
-    @abc.abstractmethod
-    def press(self, display: int) -> int:
-        pass
+def create_button(button: str) -> Callable[[int], int]:
 
-def create_button(button: str) -> Button:
-    match button:
-        case "oct":
-            return OctButton()
+    if button == "oct":
+        return lambda d: int(oct(d)[2:])
 
-        case "bksp":
-            return BackspaceButton()
+    if button == "bksp":
+        return lambda d: int(str(d)[:-1]) if d >= 10 else 0
 
-        case(b) if "->" in b:
-            return ReplaceButton(b)
+    if "->" in button:
+        old, new = button.split("->", maxsplit=1)
+        return lambda d: int(str(d).replace(old, new))
 
-        case(b) if "*" in b:
-            return MultiplyButton(b)
+    if "*" in button:
+        n = int(button[1:])
+        return lambda d: d*n
 
-        case(b) if "/" in b:
-            return DivideButton(b)
+    if "/" in button:
+        n = int(button[1:])
+        return lambda d: d//n
 
-        case(b):
-            return NumberButton(b)
+    # Otherwise assume just a number button
+    n = int(button)
+    return lambda d: int(str(d)+str(n))
     
 
 def part1(f_path: pathlib.Path) -> int:
@@ -36,10 +35,13 @@ def part1(f_path: pathlib.Path) -> int:
 
     displays = set()
 
+    # TODO: This is inefficient, it checks A, B, C then A, B, D etc.
+    # TODO: This could be made a special case of part2 by keeping track
+    # TODO: of the number of button presses
     for three_buttons in itertools.product(buttons, repeat=3):
         display = 0
         for b in three_buttons:
-            display = b.press(display)
+            display = b(display)
             displays.add(display)
 
     return sum(displays)
@@ -62,53 +64,8 @@ def part2(f_path: pathlib.Path) -> int:
         seen_displays.add(display)
 
         for b in buttons:
-            # Don't let the display get larger than four digits
-            new_display = b.press(display)
+            new_display = b(display)
             new_display = new_display if new_display <= 9999 else display
             displays_to_process.append(new_display)
 
     return sum(seen_displays)
-
-
-# Button classes
-class NumberButton(Button):
-    def __init__(self, button: str):
-        self.n = int(button)
-
-    def press(self, display: int) -> int:
-        if display == 0:
-            return self.n
-
-        return int(str(display)+str(self.n))
-
-class MultiplyButton(Button):
-    def __init__(self, button: str):
-        self.n = int(button[1:])
-
-    def press(self, display: int) -> int:
-        return display*self.n
-
-class DivideButton(Button):
-    def __init__(self, button: str):
-        self.n = int(button[1:])
-
-    def press(self, display: int) -> int:
-        return display//self.n
-
-class ReplaceButton(Button):
-    def __init__(self, button: str):
-        self.old, self.new = button.split("->", maxsplit=1)
-
-    def press(self, display: int) -> int:
-        return int(str(display).replace(self.old, self.new))
-
-# TODO: we only ever need one instance of this button, it doesn't have state
-class OctButton(Button):
-    def press(self, display: int) -> int:
-        return int(oct(display)[2:])
-
-# TODO: we only ever need one instance of this button, it doesn't have state
-class BackspaceButton(Button):
-    def press(self, display: int) -> int:
-        display = str(display)[:-1]
-        return int(display) if display else 0
