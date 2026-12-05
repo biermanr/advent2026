@@ -8,24 +8,24 @@ class Button(abc.ABC):
         pass
 
 def create_button(button: str) -> Button:
-    # TODO: replace with match
-    if button == "oct":
-        return OctButton()
+    match button:
+        case "oct":
+            return OctButton()
 
-    if button == "bksp":
-        return BackspaceButton()
+        case "bksp":
+            return BackspaceButton()
 
-    if "->" in button:
-        return ReplaceButton(button)
+        case(b) if "->" in b:
+            return ReplaceButton(b)
 
-    if "*" in button:
-        return MultiplyButton(button)
+        case(b) if "*" in b:
+            return MultiplyButton(b)
 
-    if "/" in button:
-        return DivideButton(button)
+        case(b) if "/" in b:
+            return DivideButton(b)
 
-    else:
-        return NumberButton(button)
+        case(b):
+            return NumberButton(b)
     
 
 def part1(f_path: pathlib.Path) -> int:
