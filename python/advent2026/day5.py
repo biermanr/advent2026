@@ -51,23 +51,21 @@ def part2(f_path: pathlib.Path) -> int:
         split_buttons = buttons_str[1:-1].split("] [")
         buttons = [create_button(b) for b in split_buttons]
 
-
     seen_displays = set()
     displays_to_process = [0]
 
     while displays_to_process:
         display = displays_to_process.pop()
-        new_displays = set()
+        if display in seen_displays:
+            continue
+
+        seen_displays.add(display)
 
         for b in buttons:
             # Don't let the display get larger than four digits
             new_display = b.press(display)
-            new_displays.add(new_display if new_display <= 9999 else display)
-
-        for new_display in new_displays:
-            if new_display not in seen_displays:
-                displays_to_process.append(new_display)
-                seen_displays.add(new_display)
+            new_display = new_display if new_display <= 9999 else display
+            displays_to_process.append(new_display)
 
     return sum(seen_displays)
 
