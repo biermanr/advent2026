@@ -58,14 +58,13 @@ def part2(f_path: pathlib.Path) -> int:
 
     while displays_to_process:
         display = displays_to_process.pop()
-        if display in seen_displays:
-            continue
-
         seen_displays.add(display)
 
         for b in buttons:
             new_display = b(display)
             new_display = new_display if new_display <= 9999 else display
-            displays_to_process.append(new_display)
+
+            if new_display not in seen_displays:
+                displays_to_process.append(new_display)
 
     return sum(seen_displays)
