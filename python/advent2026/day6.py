@@ -125,8 +125,8 @@ def part2(f_path: pathlib.Path) -> str:
     # where we're given the coordinates of three points, so we'll try all combinations
     #
     # NOTE: Very hardcoded because that's how the puzzle is written. I'm ok with this
-    for rotation in range(3):
-        grid = np.rot90(grid, k=rotation)
+    for _ in range(4):
+        grid = np.rot90(grid)
         grid_t = grid.T
 
         for g in [grid, grid_t]:
