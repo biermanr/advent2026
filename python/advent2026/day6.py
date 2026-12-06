@@ -1,6 +1,7 @@
 import pathlib
 import collections
 import numpy as np
+import math
 
 def load_connections(f_path: pathlib.Path) -> dict[str,set]:
     """Populate an adjacency list. Add edges twice since bidirectional."""
@@ -8,7 +9,9 @@ def load_connections(f_path: pathlib.Path) -> dict[str,set]:
     with open(f_path) as f_in:
         for l in f_in:
             source, dests = l.strip().split("-", maxsplit=1)
+            source = int(source)
             for dest in dests.split(","):
+                dest = int(dest)
                 connections[source].add(dest)
                 connections[dest].add(source)
 
@@ -70,55 +73,69 @@ def part1(f_path: pathlib.Path) -> int:
     diagonal_path = traverse_diagonally(corner_light, connections)
 
     midpoint = len(diagonal_path)//2
-    return int(diagonal_path[midpoint])
+    return diagonal_path[midpoint]
 
-def part2(f_path: pathlib.Path) -> int:
+def part2(f_path: pathlib.Path) -> str:
 
     connections = load_connections(f_path)
+    num_lights = len(connections)
+    grid_len = int(math.sqrt(num_lights))
+    grid = np.zeros((grid_len, grid_len))
     coord_assigned_lights = set()
 
-    # I think we need to assign coordinates to every light for this part.
-    # From part1 we only walk one major diagonal, but I can label those:
-    # (0,0), (1,1), (n,n)
-    #
-    # Then can I build off those? Or I can just keep making diagonals?
-    for corner_light, dests in connections.items():
+    # Start from a corner
+    for curr_light, dests in connections.items():
         if len(dests) == 2:
             break
 
-    major_diagonal = traverse_diagonally(corner_light, connections)
+    # Then do a "rasterized" walk assigning coordinates
+    x = 0
+    y = 0
+    s = 1
+    for i in range(num_lights):
+        #print("Iteration", i, "light", curr_light)
+        grid[y][x] = curr_light
 
-    grid = [['?' for _ in major_diagonal] for _ in major_diagonal]
-    for i,light in enumerate(major_diagonal):
-        grid[i][i] = light
-        coord_assigned_lights.add(light)
+        coord_assigned_lights.add(curr_light)
 
-    # Then we can walk the non-major diagonals first "right" then "down"
-    # from the original corner
-    start_lights = list(connections[corner_light])
-    start_light = start_lights[0]
-    print("STARTING AT ", start_light)
-    for i in range(1,len(major_diagonal)-1):
-
-        diagonal = traverse_diagonally(start_light, connections)
-        for i,light in enumerate(diagonal):
-            grid[i+1][i] = light
-            coord_assigned_lights.add(light)
-
-        for next_start in connections[start_light]:
-
-            # Avoid starting from an internal light
-            if len(connections[start_light]) == 4:
+        # The next connection we follow is the one that has the highest seen neighbors
+        # and if there is a tie, then the one with the fewest total neighbors
+        next_lights = []
+        connectivity = []
+        for light in connections[curr_light]:
+            if light in coord_assigned_lights:
                 continue
 
-            # Avoid starting from a light we've already assigned a coordinate
-            if start_light in coord_assigned_lights:
-                continue
+            next_lights.append(light)
+            seen_neighbors = sum(l in coord_assigned_lights for l in connections[light])
+            connectivity.append((seen_neighbors, -len(connections[light])))
 
-        start_light = next_start
+        if connectivity:
+            index = connectivity.index(max(connectivity))
+            curr_light = next_lights[index]
 
+        # At the ends of each column, step one to the right and then switch direction
+        if i%grid_len == grid_len-1:
+            s *= -1
+            x += 1
+        else:
+            y += s
 
+    # Now we have a grid, but it might be rotated and/or transposed and translated from the correct grid
+    # where we're given the coordinates of three points, so we'll try all combinations
+    #
+    # NOTE: Very hardcoded because that's how the puzzle is written. I'm ok with this
+    for rotation in range(3):
+        grid = np.rot90(grid, k=rotation)
+        grid_t = grid.T
 
-    print(np.array(grid))
+        for g in [grid, grid_t]:
+            # Subtract for translation correction
+            y1, x1 = np.argwhere(g == 1)[0] - (47, 30)
+            y2, x2 = np.argwhere(g == 2)[0] - (29, 59)
+            y3, x3 = np.argwhere(g == 3)[0] - (56, 35)
 
-    return 0
+            if (y1 == y2 and y2 == y3) and (x1 == x2 and x2 == x3):
+                coords = (np.argwhere(g == 2026) - (y1, x1))
+                answer = f"{coords[0][0]},{coords[0][1]}"
+                return answer
