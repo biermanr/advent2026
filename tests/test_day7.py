@@ -26,3 +26,7 @@ def test_py_day7_part1(create_input_file):
         "D is between E and B"
     )
     assert advent2026.day7.part1(create_input_file(shovel_map)) == "10185,13797"
+
+    # No small test input for part 2, just using this to trigger it
+    advent2026.day7.part2(create_input_file(shovel_map))
+    assert False
