@@ -13,11 +13,6 @@ class Clue:
         self.betweens = []
         self.symbolic_offsets = []
 
-        self.visited_offsets = {}
-        self.visited_betweens = {}
-        self.visited_symbolic_offsets = {}
-
-
 def parse_map(f_path: pathlib.Path) -> None:
     clues = {}
 
@@ -42,14 +37,12 @@ def parse_map(f_path: pathlib.Path) -> None:
                     clues[point] = Clue(point)
 
                 clues[point].offsets[ref] = (int(x), int(y)) 
-                clues[point].visited_offsets[ref] = False
 
                 # Store the other offset direction
                 if ref not in clues:
                     clues[ref] = Clue(ref)
 
                 clues[ref].offsets[point] = (-int(x), -int(y))
-                clues[ref].visited_offsets[point] = False
 
             if "between" in line:
                 point,ref1_ref2 = line.split(" is between ", maxsplit=1)
@@ -59,7 +52,6 @@ def parse_map(f_path: pathlib.Path) -> None:
                     clues[point] = Clue(point)
 
                 clues[point].betweens.append((ref1, ref2))
-                clues[point].visited_betweens[(ref1, ref2)] = False
 
                 # If "B is between A and C" then we also know:
                 # - A is B-C away from B
@@ -67,17 +59,16 @@ def parse_map(f_path: pathlib.Path) -> None:
                 if ref1 not in clues:
                     clues[ref1] = Clue(ref1)
                 clues[ref1].symbolic_offsets.append((point, ref2))
-                clues[ref1].visited_symbolic_offsets[(point, ref2)] = False
 
                 if ref2 not in clues:
                     clues[ref2] = Clue(ref2)
                 clues[ref2].symbolic_offsets.append((point, ref1))
-                clues[ref2].visited_symbolic_offsets[(point, ref1)] = False
 
 
     return clues
 
-def recur(point: str, clues) -> tuple[int, int]:
+def recur(point: str, clues, used_clues) -> tuple[int, int]:
+    #print(point, used_clues)
 
     # If we know the x,y then just return it
     if clues[point].x:
@@ -85,15 +76,16 @@ def recur(point: str, clues) -> tuple[int, int]:
 
     # Try the offsets clues
     for next_point in clues[point].offsets:
-        if clues[point].visited_offsets[next_point]:
+        offset_clue = ("offset", point, next_point)
+        if offset_clue in used_clues:
             continue
 
-        clues[point].visited_offsets[next_point] = True
+        used_clues = used_clues | {offset_clue}
 
         offset_x,offset_y = clues[point].offsets[next_point]
 
         # NOTE: This is kind of ugly, only return if the results are not implicitly null
-        results = recur(next_point, clues)
+        results = recur(next_point, clues, used_clues)
         if not results:
             continue
 
@@ -102,18 +94,18 @@ def recur(point: str, clues) -> tuple[int, int]:
 
     # Try the "between" clues
     for (point_a, point_b) in clues[point].betweens:
-        if clues[point].visited_betweens[(point_a, point_b)]:
+        between_clue = ("between", point, point_a, point_b)
+        if between_clue in used_clues:
             continue
 
-        clues[point].visited_betweens[(point_a, point_b)] = True
+        used_clues = used_clues | {between_clue}
 
-        results_a = recur(point_a, clues)
+        results_a = recur(point_a, clues, used_clues)
         if not results_a:
             continue
         xa,ya = results_a
 
-
-        results_b = recur(point_b, clues)
+        results_b = recur(point_b, clues, used_clues)
         if not results_b:
             continue
         xb,yb = results_b
@@ -122,13 +114,14 @@ def recur(point: str, clues) -> tuple[int, int]:
 
     # Try the symbolic offset clues
     for (mid, other) in clues[point].symbolic_offsets:
-        if clues[point].visited_symbolic_offsets[(mid, other)]:
+        symbolic_offset_clue = ("symbolic_offset", point, mid, other)
+        if symbolic_offset_clue in used_clues:
             continue
 
-        clues[point].visited_symbolic_offsets[(mid, other)] = True
+        used_clues = used_clues | {symbolic_offset_clue}
 
-        mid_results = recur(mid, clues)
-        other_results = recur(other, clues)
+        mid_results = recur(mid, clues, used_clues)
+        other_results = recur(other, clues, used_clues)
         if not mid_results or not other_results:
             continue
 
@@ -140,38 +133,12 @@ def recur(point: str, clues) -> tuple[int, int]:
             
 def part1(f_path: pathlib.Path) -> str:
     clues = parse_map(f_path)
-    #x,y = recur("SHOVEL", clues)
-    #return f"{x},{y}"
-    return ""
+    used_clues = set()
+    x,y = recur("SHOVEL", clues, used_clues)
+    return f"{x},{y}"
 
 def part2(f_path: pathlib.Path) -> str:
-
     clues = parse_map(f_path)
-
-    # This is a hail-mary of filling in the coords of as many points as possible
-    while clues["X"].x is None:
-        num_coords_found = 0
-        for point in clues:
-            if clues[point].x:
-                continue
-            result = recur(point, clues)
-            if result:
-                num_coords_found += 1
-                x,y = result
-                clues[point].x = x
-                clues[point].y = y
-
-            # Unvisit all clues
-            for p in clues:
-                for pp in clues[p].visited_offsets:
-                    clues[p].visited_offsets[pp] = False
-                for pp in clues[p].visited_betweens:
-                    clues[p].visited_betweens[pp] = False
-                for pp in clues[p].visited_symbolic_offsets:
-                    clues[p].visited_symbolic_offsets[pp] = False
-
-        print("Found", num_coords_found)
-
-    x = clues["X"].x
-    y = clues["X"].y
+    used_clues = set()
+    x,y = recur("X", clues, used_clues)
     return f"{x},{y}"
