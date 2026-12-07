@@ -11,9 +11,11 @@ class Clue:
 
         self.offsets = {}
         self.betweens = []
+        self.symbolic_offsets = []
 
         self.visited_offsets = {}
         self.visited_betweens = {}
+        self.visited_symbolic_offsets = {}
 
 
 def parse_map(f_path: pathlib.Path) -> None:
@@ -59,52 +61,82 @@ def parse_map(f_path: pathlib.Path) -> None:
                 clues[point].betweens.append((ref1, ref2))
                 clues[point].visited_betweens[(ref1, ref2)] = False
 
-                # Can we add more clues? If "A is between B and C" then we know
-                # that A-B is the same offset as B-C, but we don't know what that offset might be
-                # so is that helpful?
+                # If "B is between A and C" then we also know:
+                # - A is B-C away from B
+                # - C is B-A away from B
+                if ref1 not in clues:
+                    clues[ref1] = Clue(ref1)
+                clues[ref1].symbolic_offsets.append((point, ref2))
+                clues[ref1].visited_symbolic_offsets[(point, ref2)] = False
+
+                if ref2 not in clues:
+                    clues[ref2] = Clue(ref2)
+                clues[ref2].symbolic_offsets.append((point, ref1))
+                clues[ref2].visited_symbolic_offsets[(point, ref1)] = False
+
 
     return clues
 
 def recur(point: str, clues) -> tuple[int, int]:
     print(point)
 
+    # If we know the x,y then just return it
     if clues[point].x:
         return (clues[point].x, clues[point].y)
 
-    if clues[point].offsets:
-        for next_point in clues[point].offsets:
-            if clues[point].visited_offsets[next_point]:
-                continue
+    # Try the offsets clues
+    for next_point in clues[point].offsets:
+        if clues[point].visited_offsets[next_point]:
+            continue
 
-            clues[point].visited_offsets[next_point] = True
+        clues[point].visited_offsets[next_point] = True
 
-            offset_x,offset_y = clues[point].offsets[next_point]
+        offset_x,offset_y = clues[point].offsets[next_point]
 
-            # NOTE: This is kind of ugly, only return if the results are not implicitly null
-            results = recur(next_point, clues)
-            if results:
-                x,y = results
-                return (x+offset_x, y+offset_y)
+        # NOTE: This is kind of ugly, only return if the results are not implicitly null
+        results = recur(next_point, clues)
+        if not results:
+            continue
 
-    if clues[point].betweens:
-        for (point_a, point_b) in clues[point].betweens:
-            if clues[point].visited_betweens[(point_a, point_b)]:
-                continue
+        x,y = results
+        return (x+offset_x, y+offset_y)
 
-            clues[point].visited_betweens[(point_a, point_b)] = True
+    # Try the "between" clues
+    for (point_a, point_b) in clues[point].betweens:
+        if clues[point].visited_betweens[(point_a, point_b)]:
+            continue
 
-            results_a = recur(point_a, clues)
-            if not results_a:
-                continue
-            xa,ya = results_a
+        clues[point].visited_betweens[(point_a, point_b)] = True
+
+        results_a = recur(point_a, clues)
+        if not results_a:
+            continue
+        xa,ya = results_a
 
 
-            results_b = recur(point_b, clues)
-            if not results_b:
-                continue
-            xb,yb = results_b
+        results_b = recur(point_b, clues)
+        if not results_b:
+            continue
+        xb,yb = results_b
 
-            return ((xa+xb)//2, (ya+yb)//2)
+        return ((xa+xb)//2, (ya+yb)//2)
+
+    # Try the symbolic offset clues
+    for (mid, other) in clues[point].symbolic_offsets:
+        if clues[point].visited_symbolic_offsets[(mid, other)]:
+            continue
+
+        clues[point].visited_symbolic_offsets[(mid, other)] = True
+
+        mid_results = recur(mid, clues)
+        other_results = recur(other, clues)
+        if not mid_results or not other_results:
+            continue
+
+        mid_x,mid_y = mid_results
+        other_x,other_y = other_results
+        return (2*mid_x-other_x,2*mid_y-other_y)
+
 
             
 def part1(f_path: pathlib.Path) -> str:

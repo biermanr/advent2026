@@ -46,7 +46,7 @@ def test_py_day7_part2_reflexive_loop(create_input_file):
     assert advent2026.day7.part2(create_input_file(shovel_map)) == "7,4"
 
 def test_py_day7_part2_reflexive_dead_end(create_input_file):
-    """Causes no return issue when visiting D."""
+    """Used to cause a no-return issue visiting D. Fixed by tracking visited clues."""
     shovel_map = (
         "D is -1,+1 from C\n"   #D: (5,4)
         "C is -1,-1 from X\n"   #X: (7,4)
@@ -55,3 +55,16 @@ def test_py_day7_part2_reflexive_dead_end(create_input_file):
         "C is +2,+2 from B"     #C: (6,3)
     )
     assert advent2026.day7.part2(create_input_file(shovel_map)) == "7,4"
+
+def test_py_day7_part2_reflexive_between(create_input_file):
+    """X never gets added to the clues currently.
+
+    We should be able to add "X is C-A from C" and "A is C-X from C"
+    """
+    shovel_map = (
+        "A is at 1,2\n"         #A: (1,2)
+        "B is +3,-1 from A\n"   #B: (4,1)
+        "C is +2,+2 from B\n"   #C: (6,3)
+        "C is between A and X"  #X:(11,4) 
+    )
+    assert advent2026.day7.part2(create_input_file(shovel_map)) == "11,4"
