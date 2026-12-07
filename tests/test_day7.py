@@ -36,10 +36,22 @@ def test_py_day7_part2_reflexive_no_loop(create_input_file):
     assert advent2026.day7.part2(create_input_file(shovel_map)) == "5,2"
 
 def test_py_day7_part2_reflexive_loop(create_input_file):
+    """Before tracking visited points in the 'at' recur branch this ran forever."""
     shovel_map = (
+        "C is -1,-1 from X\n"   #X: (7,4)
         "A is at 1,2\n"         #A: (1,2)
         "B is +3,-1 from A\n"   #B: (4,1)
-        "C is +2,+2 from B\n"   #C: (6,3)
-        "C is -1,-1 from X"     #X: (7,4)
+        "C is +2,+2 from B"     #C: (6,3)
+    )
+    assert advent2026.day7.part2(create_input_file(shovel_map)) == "7,4"
+
+def test_py_day7_part2_reflexive_dead_end(create_input_file):
+    """Causes no return issue when visiting D."""
+    shovel_map = (
+        "D is -1,+1 from C\n"   #D: (5,4)
+        "C is -1,-1 from X\n"   #X: (7,4)
+        "A is at 1,2\n"         #A: (1,2)
+        "B is +3,-1 from A\n"   #B: (4,1)
+        "C is +2,+2 from B"     #C: (6,3)
     )
     assert advent2026.day7.part2(create_input_file(shovel_map)) == "7,4"

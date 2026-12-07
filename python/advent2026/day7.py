@@ -12,6 +12,9 @@ class Clue:
         self.offsets = {}
         self.betweens = []
 
+        self.visited_offsets = {}
+        self.visited_betweens = {}
+
 
 def parse_map(f_path: pathlib.Path) -> None:
     clues = {}
@@ -37,12 +40,14 @@ def parse_map(f_path: pathlib.Path) -> None:
                     clues[point] = Clue(point)
 
                 clues[point].offsets[ref] = (int(x), int(y)) 
+                clues[point].visited_offsets[ref] = False
 
-                # We can store the other offset direction
+                # Store the other offset direction
                 if ref not in clues:
                     clues[ref] = Clue(ref)
 
                 clues[ref].offsets[point] = (-int(x), -int(y))
+                clues[ref].visited_offsets[point] = False
 
             if "between" in line:
                 point,ref1_ref2 = line.split(" is between ", maxsplit=1)
@@ -52,33 +57,55 @@ def parse_map(f_path: pathlib.Path) -> None:
                     clues[point] = Clue(point)
 
                 clues[point].betweens.append((ref1, ref2))
+                clues[point].visited_betweens[(ref1, ref2)] = False
+
+                # Can we add more clues? If "A is between B and C" then we know
+                # that A-B is the same offset as B-C, but we don't know what that offset might be
+                # so is that helpful?
 
     return clues
 
 def recur(point: str, clues) -> tuple[int, int]:
     print(point)
-    # NOTE concerned about looping. Need to mark visited points?
-    #if clues[point].visited:
-    #    return 0
 
-    #clues[point].visited = True
     if clues[point].x:
         return (clues[point].x, clues[point].y)
 
     if clues[point].offsets:
-        # NOTE not sure how to handle multiple offset hints for the same point
         for next_point in clues[point].offsets:
+            if clues[point].visited_offsets[next_point]:
+                continue
+
+            clues[point].visited_offsets[next_point] = True
+
             offset_x,offset_y = clues[point].offsets[next_point]
-            x,y = recur(next_point, clues)
-            print(f"Offsetting {offset_x},{offset_y}")
-            return (x+offset_x, y+offset_y)
+
+            # NOTE: This is kind of ugly, only return if the results are not implicitly null
+            results = recur(next_point, clues)
+            if results:
+                x,y = results
+                return (x+offset_x, y+offset_y)
 
     if clues[point].betweens:
-        # NOTE not sure how to handle multiple between hints
         for (point_a, point_b) in clues[point].betweens:
-            xa,ya = recur(point_a, clues)
-            xb,yb = recur(point_b, clues)
+            if clues[point].visited_betweens[(point_a, point_b)]:
+                continue
+
+            clues[point].visited_betweens[(point_a, point_b)] = True
+
+            results_a = recur(point_a, clues)
+            if not results_a:
+                continue
+            xa,ya = results_a
+
+
+            results_b = recur(point_b, clues)
+            if not results_b:
+                continue
+            xb,yb = results_b
+
             return ((xa+xb)//2, (ya+yb)//2)
+
             
 def part1(f_path: pathlib.Path) -> str:
     clues = parse_map(f_path)
