@@ -67,7 +67,7 @@ def parse_map(f_path: pathlib.Path) -> None:
 
     return clues
 
-def recur(point: str, clues, used_clues) -> tuple[int, int]:
+def recur(point: str, clues, used_clues, found_coords) -> tuple[int, int]:
     #print(point, used_clues)
 
     # If we know the x,y then just return it
@@ -85,9 +85,13 @@ def recur(point: str, clues, used_clues) -> tuple[int, int]:
         offset_x,offset_y = clues[point].offsets[next_point]
 
         # NOTE: This is kind of ugly, only return if the results are not implicitly null
-        results = recur(next_point, clues, used_clues)
+        if next_point in found_coords:
+            results = found_coords[next_point]
+        else:
+            results = recur(next_point, clues, used_clues, found_coords)
         if not results:
             continue
+        found_coords[next_point] = results
 
         x,y = results
         return (x+offset_x, y+offset_y)
@@ -100,14 +104,22 @@ def recur(point: str, clues, used_clues) -> tuple[int, int]:
 
         used_clues = used_clues | {between_clue}
 
-        results_a = recur(point_a, clues, used_clues)
+        if point_a in found_coords:
+            results_a = found_coords[point_a]
+        else:
+            results_a = recur(point_a, clues, used_clues, found_coords)
         if not results_a:
             continue
+        found_coords[point_a] = results_a
         xa,ya = results_a
 
-        results_b = recur(point_b, clues, used_clues)
+        if point_b in found_coords:
+            results_b = found_coords[point_b]
+        else:
+            results_b = recur(point_b, clues, used_clues, found_coords)
         if not results_b:
             continue
+        found_coords[point_b] = results_b
         xb,yb = results_b
 
         return ((xa+xb)//2, (ya+yb)//2)
@@ -120,8 +132,20 @@ def recur(point: str, clues, used_clues) -> tuple[int, int]:
 
         used_clues = used_clues | {symbolic_offset_clue}
 
-        mid_results = recur(mid, clues, used_clues)
-        other_results = recur(other, clues, used_clues)
+        if mid in found_coords:
+            mid_results = found_coords[mid]
+        else:
+            mid_results = recur(mid, clues, used_clues, found_coords)
+        if mid_results:
+            found_coords[mid] = mid_results
+
+        if other in found_coords:
+            other_results = found_coords[other]
+        else:
+            other_results = recur(mid, clues, used_clues, found_coords)
+        if other_results:
+            found_coords[other] = other_results
+
         if not mid_results or not other_results:
             continue
 
@@ -134,11 +158,11 @@ def recur(point: str, clues, used_clues) -> tuple[int, int]:
 def part1(f_path: pathlib.Path) -> str:
     clues = parse_map(f_path)
     used_clues = set()
-    x,y = recur("SHOVEL", clues, used_clues)
+    x,y = recur("SHOVEL", clues, used_clues, {})
     return f"{x},{y}"
 
 def part2(f_path: pathlib.Path) -> str:
     clues = parse_map(f_path)
     used_clues = set()
-    x,y = recur("X", clues, used_clues)
+    x,y = recur("X", clues, used_clues, {})
     return f"{x},{y}"
