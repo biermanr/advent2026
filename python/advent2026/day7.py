@@ -78,7 +78,6 @@ def parse_map(f_path: pathlib.Path) -> None:
     return clues
 
 def recur(point: str, clues) -> tuple[int, int]:
-    print(point)
 
     # If we know the x,y then just return it
     if clues[point].x:
@@ -141,16 +140,38 @@ def recur(point: str, clues) -> tuple[int, int]:
             
 def part1(f_path: pathlib.Path) -> str:
     clues = parse_map(f_path)
-    x,y = recur("SHOVEL", clues)
-    return f"{x},{y}"
+    #x,y = recur("SHOVEL", clues)
+    #return f"{x},{y}"
+    return ""
 
 def part2(f_path: pathlib.Path) -> str:
 
-    # NOTE: Update, there IS an X! I was searching for "X " in the input but didn't find it.
-    # NOTE: I should have been looking for just X because there is a line:
-    #       "NP is +7,-216 from X" which is exactly that "reflexive" info
-    #       that I've been thinking about. So looks like I need to handle cycles.
-    #       I'll make a custom example input that exercises this
     clues = parse_map(f_path)
-    x,y = recur("X", clues)
+
+    # This is a hail-mary of filling in the coords of as many points as possible
+    while clues["X"].x is None:
+        num_coords_found = 0
+        for point in clues:
+            if clues[point].x:
+                continue
+            result = recur(point, clues)
+            if result:
+                num_coords_found += 1
+                x,y = result
+                clues[point].x = x
+                clues[point].y = y
+
+            # Unvisit all clues
+            for p in clues:
+                for pp in clues[p].visited_offsets:
+                    clues[p].visited_offsets[pp] = False
+                for pp in clues[p].visited_betweens:
+                    clues[p].visited_betweens[pp] = False
+                for pp in clues[p].visited_symbolic_offsets:
+                    clues[p].visited_symbolic_offsets[pp] = False
+
+        print("Found", num_coords_found)
+
+    x = clues["X"].x
+    y = clues["X"].y
     return f"{x},{y}"
