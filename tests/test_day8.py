@@ -29,5 +29,4 @@ def test_py_day8_part2(create_input_file):
         "Password length: 8"
     )
     # NOTE: This crashes my computer doing it the naive way!
-    #assert advent2026.day8.part2(create_input_file(password_instructions)) == "edebcaac"
-    assert False
+    assert advent2026.day8.part2(create_input_file(password_instructions)) == "edebcaac"
