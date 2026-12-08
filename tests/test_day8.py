@@ -28,22 +28,36 @@ def test_py_day8_part2(create_input_file):
         "Password start: 60\n"
         "Password length: 8"
     )
-    # NOTE: This crashes my computer doing it the naive way!
     assert advent2026.day8.part2(create_input_file(password_instructions)) == "edebcaac"
 
-def test_py_day8_part2_index_to_step():
-    assert advent2026.day8.index_to_step("abcde", 0) == 0
-    assert advent2026.day8.index_to_step("abcde", 4) == 0
-    assert advent2026.day8.index_to_step("abcde", 5) == 1
-    assert advent2026.day8.index_to_step("abcde", 6) == 2
-    assert advent2026.day8.index_to_step("abcde", 8) == 3
-    assert advent2026.day8.index_to_step("abcde", 11) == 4
-    assert advent2026.day8.index_to_step("abcde", 15) == 5
+@pytest.mark.parametrize(
+        "index,step",
+        (
+            (0, 0),
+            (4, 0),
+            (5, 1),
+            (6, 2),
+            (8, 3),
+            (11, 4),
+            (15, 5),
+        )
+)
+def test_py_day8_part2_index_to_step(index,step):
+    assert advent2026.day8.index_to_step("abcde", index) == step
 
-def test_py_day8_part2_get_letter():
-    assert advent2026.day8.get_letter("abcde", 3) == "d"
-    assert advent2026.day8.get_letter("abcde", 4) == "e"
-
-    assert advent2026.day8.get_letter("abcde", 5) == "a"
-    assert advent2026.day8.get_letter("abcde", 6) == "c"
-    assert advent2026.day8.get_letter("abcde", 10) == "c"
+@pytest.mark.parametrize(
+        "pos,letter",
+        (
+            (3,"d"),
+            (4,"e"),
+            (5,"a"),
+            (6,"c"),
+            (7,"b"),
+            (8,"e"),
+            (9,"d"),
+            (10,"c"),
+            (11,"c"),
+        )
+)
+def test_py_day8_part2_get_letter(pos,letter):
+    assert advent2026.day8.get_letter("abcde", pos) == letter

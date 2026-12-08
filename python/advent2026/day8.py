@@ -60,15 +60,15 @@ def get_letter(seed: str, index: int) -> str:
         step_start = len(seed)+(step*(step-1))/2 # NOTE: not sure why it's -1
         offset_within_step = index-int(step_start)
 
+        # step 2 added 2 elements from positions [1,2]     in order [2,1]
         # step 3 added 3 elements from positions [2,3,4]   in order [4,3,2]
         # step 4 added 4 elements from positions [3,4,5,6] in order [5,4,3,2]
         # step n added n elements from positions [n-1, n, n+1, ..., 2n-2] in reverse order
         # so being offset 0 means index 2n-2, being offset 1 means index 2n-1, so it's 2n-2+offset 
-        index = 2*step-2+offset_within_step
+        index = 2*step-2-offset_within_step
 
         step = int(index_to_step(seed, index))
 
-    #breakpoint()
     return seed[index]
 
 def part2(f_path: pathlib.Path) -> str:
@@ -82,7 +82,6 @@ def part2(f_path: pathlib.Path) -> str:
 
     answer = ""
     for index in range(start,start+end):
-        print(index)
         answer += get_letter(seed, index)
 
     return answer
