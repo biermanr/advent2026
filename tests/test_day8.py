@@ -21,3 +21,13 @@ def test_py_day8_part1(create_input_file):
         "Password length: 8"
     )
     assert advent2026.day8.part1(create_input_file(password_instructions)) == "dceacbed"
+
+def test_py_day8_part2(create_input_file):
+    password_instructions = (
+        "Seed: abcde\n"
+        "Password start: 60\n"
+        "Password length: 8"
+    )
+    # NOTE: This crashes my computer doing it the naive way!
+    #assert advent2026.day8.part2(create_input_file(password_instructions)) == "edebcaac"
+    assert False
