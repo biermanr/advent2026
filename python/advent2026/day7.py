@@ -1,4 +1,5 @@
 import pathlib
+import numpy as np
 
 # TODO: Make into a dataclass
 class Clue:
@@ -68,7 +69,7 @@ def parse_map(f_path: pathlib.Path) -> None:
     return clues
 
 def recur(point: str, clues, used_clues, found_coords) -> tuple[int, int]:
-    #print(point, used_clues)
+    #print(f"At {point} with {len(found_coords)} id'd points")
 
     # If we know the x,y then just return it
     if clues[point].x:
@@ -161,8 +162,56 @@ def part1(f_path: pathlib.Path) -> str:
     x,y = recur("SHOVEL", clues, used_clues, {})
     return f"{x},{y}"
 
+def linear_system(clues, axis="x"):
+    # All the rules are really just a system of linear equations for x and y separately.
+    point_to_index = {p:i for i,p in enumerate(clues)}
+    n = len(point_to_index)
+
+    coef_matrix = []
+    constant_vector = []
+
+    for point in clues:
+        i = point_to_index[point]
+
+        # - A at (1,2) then that translates to coefficiants [1, 0, 0, etc] and contants [1]
+        if clues[point].x:
+            coef_row = np.zeros(n)
+            coef_row[i] = 1
+            coef_matrix.append(coef_row)
+            constant_vector.append(clues[point].x if axis == "x" else clues[point].y)
+
+        # - B at +1,-1 A is [-1, 1, 0, 0, etc] and [1]
+        for next_point in clues[point].offsets:
+            next_point_index = point_to_index[next_point]
+            offset_x,offset_y = clues[point].offsets[next_point]
+            coef_row = np.zeros(n)
+            coef_row[i] = 1
+            coef_row[next_point_index] = -1
+            coef_matrix.append(coef_row)
+            constant_vector.append(offset_x if axis == "x" else offset_y)
+
+        # - C between A and B is [-1, -1, 2, 0, 0, etc] and [0]
+        for (point_a, point_b) in clues[point].betweens:
+            a_index = point_to_index[point_a]
+            b_index = point_to_index[point_b]
+            coef_row = np.zeros(n)
+            coef_row[i] = 2
+            coef_row[a_index] = -1
+            coef_row[b_index] = -1
+            coef_matrix.append(coef_row)
+            constant_vector.append(0)
+    
+    coef_matrix = np.array(coef_matrix)
+    constant_vector = np.array(constant_vector)
+
+    results, _, _, _ = np.linalg.lstsq(coef_matrix, constant_vector)
+
+    value = round(results[point_to_index["X"]])
+    return value
+
+
 def part2(f_path: pathlib.Path) -> str:
     clues = parse_map(f_path)
-    used_clues = set()
-    x,y = recur("X", clues, used_clues, {})
+    x = linear_system(clues, axis="x")
+    y = linear_system(clues, axis="y")
     return f"{x},{y}"
