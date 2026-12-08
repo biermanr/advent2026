@@ -33,26 +33,19 @@ def part2(f_path: pathlib.Path) -> str:
     # NOTE:           4 |       15
     # NOTE:           n | 5 + [(n+1)(n+2)/2]
     # NOTE:
-    # NOTE: So it's solving a quadratic
-    # NOTE: - simplifying saying n^2 = 100Trillion, requires 10M iterations which is an upper limit
-    # NOTE: - simplifying saying n^3 = 100Trillion, requires 46,000 iterations which is a lower limit
-    # NOTE:
-    # NOTE: So with 10M as an upper-bounds, it's feasible to me that we would do every iteration, we just wouldn't build the entire string
+    # NOTE: I plugged this into wolfram alpha and it's ~14M iterations to get to 100 Trillion
 
     start = int(start)+100000000000000
     end = int(end)
 
-    # NOTE: naively hope to see a pattern of the start index of the original seed? (only see it at 0 and 11029 after 50M length string)
-    inds = [0]
+    #i = 0
+    #while len(seed) < 500000000:#start+end:
+    #    seed = seed+seed[i:i+i+1][::-1]
+    #    i += 1
 
-    i = 0
-    while len(seed) < 500000000:#start+end:
-        seed = seed+seed[i:i+i+1][::-1]
-        
-        found_i = seed[inds[-1]+1:].find("abcde")
-        if found_i > 0:
-            inds.append(found_i)
-        i += 1
+    # Just seeing how long 14 million iterations takes (it's very fast)
+    for i in range(int(14e6)):
+        i+1
 
     breakpoint()
 
