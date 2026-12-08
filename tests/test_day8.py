@@ -38,3 +38,12 @@ def test_py_day8_part2_index_to_step():
     assert advent2026.day8.index_to_step("abcde", 6) == 2
     assert advent2026.day8.index_to_step("abcde", 8) == 3
     assert advent2026.day8.index_to_step("abcde", 11) == 4
+    assert advent2026.day8.index_to_step("abcde", 15) == 5
+
+def test_py_day8_part2_get_letter():
+    assert advent2026.day8.get_letter("abcde", 3) == "d"
+    assert advent2026.day8.get_letter("abcde", 4) == "e"
+
+    assert advent2026.day8.get_letter("abcde", 5) == "a"
+    assert advent2026.day8.get_letter("abcde", 6) == "c"
+    assert advent2026.day8.get_letter("abcde", 10) == "c"
