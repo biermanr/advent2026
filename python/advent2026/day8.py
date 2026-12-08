@@ -1,4 +1,5 @@
 import pathlib
+import math
             
 def part1(f_path: pathlib.Path) -> str:
     with open(f_path) as f_in:
@@ -16,24 +17,32 @@ def part1(f_path: pathlib.Path) -> str:
 
     return seed[start-1:start+end-1]
 
+def index_to_step(seed: str, index: int) -> int:
+    """Return the step that wrote the specific index.
+    
+    For example, if seed is abcde, then indices 0 through 4 would be iteration 0
+
+    Works by:
+    - let L be the length of the passcode after iteration n
+
+      L = len(seed)+n(n+1)/2
+
+      0 = n^2 + n + 2*len(seed) - 2*L
+
+      Then solve with quadratic equation
+    """
+    if index < len(seed):
+        return 0
+
+    c = 2*(len(seed) - index)
+    step = (1 + math.sqrt(1-4*c))/2
+    return step
+
 def part2(f_path: pathlib.Path) -> str:
     with open(f_path) as f_in:
         seed = f_in.readline().strip().split(": ")[-1]
         start = f_in.readline().strip().split(": ")[-1]
         end = f_in.readline().strip().split(": ")[-1]
-
-    # NOTE: Too long to actually build (100 Trillion!)
-    # NOTE: how many iterations would it take to get a string that long?
-    # NOTE:   Iteration | Str len
-    # NOTE:   --------- | -------
-    # NOTE:           0 |       5
-    # NOTE:           1 |       6
-    # NOTE:           2 |       8
-    # NOTE:           3 |       11
-    # NOTE:           4 |       15
-    # NOTE:           n | 5 + [(n+1)(n+2)/2]
-    # NOTE:
-    # NOTE: I plugged this into wolfram alpha and it's ~14M iterations to get to 100 Trillion
 
     start = int(start)+100000000000000
     end = int(end)
@@ -43,10 +52,5 @@ def part2(f_path: pathlib.Path) -> str:
     #    seed = seed+seed[i:i+i+1][::-1]
     #    i += 1
 
-    # Just seeing how long 14 million iterations takes (it's very fast)
-    for i in range(int(14e6)):
-        i+1
 
-    breakpoint()
-
-    return seed[start-1:start+end-1]
+    return "WRONG"

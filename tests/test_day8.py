@@ -30,3 +30,11 @@ def test_py_day8_part2(create_input_file):
     )
     # NOTE: This crashes my computer doing it the naive way!
     assert advent2026.day8.part2(create_input_file(password_instructions)) == "edebcaac"
+
+def test_py_day8_part2_index_to_step():
+    assert advent2026.day8.index_to_step("abcde", 0) == 0
+    assert advent2026.day8.index_to_step("abcde", 4) == 0
+    assert advent2026.day8.index_to_step("abcde", 5) == 1
+    assert advent2026.day8.index_to_step("abcde", 6) == 2
+    assert advent2026.day8.index_to_step("abcde", 8) == 3
+    assert advent2026.day8.index_to_step("abcde", 11) == 4
