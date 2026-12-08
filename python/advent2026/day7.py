@@ -174,7 +174,7 @@ def linear_system(clues, axis="x"):
         i = point_to_index[point]
 
         # - A at (1,2) then that translates to coefficiants [1, 0, 0, etc] and contants [1]
-        if clues[point].x:
+        if clues[point].x is not None:
             coef_row = np.zeros(n)
             coef_row[i] = 1
             coef_matrix.append(coef_row)

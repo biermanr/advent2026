@@ -65,3 +65,32 @@ def test_py_day7_part2_reflexive_between(create_input_file):
         "C is between A and X"  #X:(11,4) 
     )
     assert advent2026.day7.part2(create_input_file(shovel_map)) == "11,4"
+
+def test_py_day7_part2_system_of_equations(create_input_file):
+    """Example of a setup that recursion can't solve.
+    
+    We only have A and X and B both depend on each other so recursion
+    wouldn't be able to solve one of them first.
+
+    Let's just think about the .x coordinate, it will be the same for .y
+    We can notice:
+        X-A = B-X          (the "between" clue)
+        X-B =   2          (the "from" clue)
+
+    Then we can:
+        B = 2X-A
+        B = X+2
+
+    Then:
+        2X-A = X+2
+        x = A+2
+        X = (0)+2
+        X = 2
+    """
+    shovel_map = (
+        "A is at 0,0\n"
+        "X is between A and B\n"
+        "B is +2,+2 from X"
+    )
+    assert advent2026.day7.part2(create_input_file(shovel_map)) == "2,2"
+
