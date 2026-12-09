@@ -39,24 +39,23 @@ def index_to_step(seed: str, index: int) -> int:
     return step
 
 def get_letter(seed: str, index: int) -> str:
+    """Get the letter at an index in the passcode.
 
-    # Go backwards one processing step at a time
-    # 1. Find what step (n) added our index of interest
-    #    - If we're in step 0, then we're done! 
-    # 2. Find the position of the end of the prior step
-    #    - NOTE: be careful about landing directly on a step I think
-    # 3. Then get the offset of the index to that position
-    #
-    # 3. We know that in (step n), n values were added to the end
-    #    of the result of (step n-1) and they were sourced from
-    #    (position step) after being reversed
+    Go backwards one processing step at a time
+    1. Find what step (n) added our index of interest
+       - If we're in step 0, then we're done! 
+    2. Find the position of the end of the prior step
+       - NOTE: be careful about landing directly on a step I think
+    3. Then get the offset of the index to that position
+    
+    3. We know that in (step n), n values were added to the end
+       of the result of (step n-1) and they were sourced from
+       (position step) after being reversed
+    """
 
-    # NOTE: might be a float because it's offset from the start of the step
-    # NOTE: rounding down with int() gives the prior step ???
-    step = int(index_to_step(seed, index))
+    while index >= len(seed):
 
-    while step > 0:
-
+        step = int(index_to_step(seed, index))
         step_start = len(seed)+(step*(step-1))/2 # NOTE: not sure why it's -1
         offset_within_step = index-int(step_start)
 
@@ -66,8 +65,6 @@ def get_letter(seed: str, index: int) -> str:
         # step n added n elements from positions [n-1, n, n+1, ..., 2n-2] in reverse order
         # so being offset 0 means index 2n-2, being offset 1 means index 2n-1, so it's 2n-2+offset 
         index = 2*step-2-offset_within_step
-
-        step = int(index_to_step(seed, index))
 
     return seed[index]
 
