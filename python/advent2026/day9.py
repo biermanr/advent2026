@@ -64,8 +64,6 @@ def simple_fill_circuit(circuit: list[str]) -> bool:
     """Walk all unfilled squares, filling the ones with only a single possible trace.
     Squares with 0 or more than 1 possible trace are skipped.
     """
-
-
     while True:
         filled_squares = []
         h = len(circuit)
@@ -156,38 +154,73 @@ def has_subcircuits(circuit) -> bool:
 
     return visited_traces != all_traces
 
-def guess_trace(circuit: list[list[str]], failed_guesses: set[tuple[int,int,str]]) -> None:
-    pass
+def guess_trace(circuit: list[list[str]], failed_guesses: set[tuple[int,int,str]]) -> tuple[int,int,str]:
+    h = len(circuit)
+    w = len(circuit[0])
+    for r in range(h):
+        for c in range(w):
+            if circuit[r][c] != ".":
+                continue
+
+            for trace in find_possible_traces(circuit, r, c):
+                if (r,c,trace) in failed_guesses:
+                    continue
+
+                circuit[r][c] = trace
+                return (r,c,trace)
+
+    # Get here if the circuit is already filled OR we've made all guesses
+    raise ValueError("We shouldn't have gotten here?")
 
 def full_fill_circuit(circuit: list[str]) -> None:
-    # NOTE: need to actually come up with an implementation.
-    #       Maybe I try alternately doing deterministic filling and 
-    #       then guessing. Will probably be too slow
-    #
-    # NOTE: Also need to make sure I don't create multiple isolated circuits.
-    #       Every square must be connected in a single loop. Must be reachable
-    #       from every other square
 
+    # NOTE: I'm getting sub-circuits. I don't think I'm doing every possible recursion
     def _recur(circuit) -> bool:
-        if circuit_complete(circuit):
-            return True
-
-        # Impossible circuit found
+        # Impossible circuit found, just return
         if not simple_fill_circuit(circuit):
             return False
 
+        if circuit_complete(circuit):
+            # Circuit is done, just return
+            return True
+        else:
+            # Otherwise we'll need to recurse with another guess
+            guess_trace(circuit, failed_guesses)
+            _recur(circuit)
 
-        pass
 
     simple_fill_circuit(circuit)
-
     failed_guesses = set()
-    #while not circuit_complete(circuit):
-    #    guess_trace(circuit, failed_guesses)
+    while True:
 
+        # Make a copy to "play" with
+        temp_circuit = [[t for t in row] for row in circuit]
 
-    # TEMP IMPLEMENTATION
-    simple_fill_circuit(circuit)
+        # Make an initial guess by filling in one trace from the "known" circuit
+        guess = guess_trace(temp_circuit, failed_guesses)
+
+        _recur(temp_circuit)
+
+        if circuit_complete(temp_circuit):# and not has_subcircuits(temp_circuit):
+            # We succeeded!
+            return temp_circuit
+
+        failed_guesses.add(guess)
+
+def print_circuit(circuit: list[list[str]]) -> int:
+    chars = {
+        "|": "│",
+        "-": "─",
+        "F": "┌",
+        "7": "┐",
+        "L": "└",
+        "J": "┘",
+        "#": "#",
+        ".": ".",
+    }
+    printable_rows = ["".join([chars[c] for c in r]) for r in circuit]
+    for r in printable_rows:
+        print(r)
 
 def score_circuit(circuit: list[str]) -> int:
     row_penalty = 1
@@ -219,9 +252,9 @@ def part1(f_path: pathlib.Path) -> str:
 
 def part2(f_path: pathlib.Path) -> str:
     circuit = read_circuit(f_path)
-
-    # need to fully fill now which I think is recursive
-
+    circuit = full_fill_circuit(circuit)
     score = score_circuit(circuit)
+
+    print_circuit(circuit)
 
     return score
