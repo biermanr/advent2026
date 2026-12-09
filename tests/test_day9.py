@@ -146,3 +146,25 @@ def test_py_day9_full_fill_small_circuit(create_input_file):
     advent2026.day9.full_fill_circuit(circuit)
 
     assert circuit == filled_circuit
+
+def test_py_day9_circuit_complete(create_input_file):
+    circuit_input = (
+        "F-7\n"
+        "|#|\n"
+        "L-J"
+    )
+    f_path = create_input_file(circuit_input)
+    circuit = advent2026.day9.read_circuit(f_path)
+    assert advent2026.day9.circuit_complete(circuit)
+    assert not advent2026.day9.has_subcircuits(circuit)
+
+def test_py_day9_bad_subcircuit(create_input_file):
+    circuit_input = (
+        "F7F7\n"
+        "LJLJ"
+    )
+    f_path = create_input_file(circuit_input)
+    circuit = advent2026.day9.read_circuit(f_path)
+    # THIS SHOULD FAIL TWO DISCONNECTED CIRCUITS!
+    assert advent2026.day9.circuit_complete(circuit)
+    assert advent2026.day9.has_subcircuits(circuit)
