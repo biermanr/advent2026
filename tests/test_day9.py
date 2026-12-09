@@ -25,6 +25,17 @@ def test_py_day9_part1(create_input_file):
     )
     assert advent2026.day9.part1(create_input_file(circuit_input)) == 290521
 
+def test_py_day9_part2(create_input_file):
+    circuit_input = (
+        "...#..\n"
+        "......\n"
+        "F...F.\n"
+        "L..7..\n"
+        "......\n"
+        "...#.."
+    )
+    assert advent2026.day9.part2(create_input_file(circuit_input)) == 662985
+
 def test_py_day9_score_small_circuit(create_input_file):
     filled_circuit = (
         "F-7\n"
@@ -53,7 +64,7 @@ def test_py_day9_score_large_circuit(create_input_file):
     assert advent2026.day9.score_circuit(circuit) == 1853455
 
 
-def test_py_day9_fill_small_circuit(create_input_file):
+def test_py_day9_simple_fill_small_circuit(create_input_file):
     unfilled_circuit_input = (
         "...\n"
         ".#.\n"
@@ -70,11 +81,11 @@ def test_py_day9_fill_small_circuit(create_input_file):
     filled_f_path = create_input_file(filled_circuit_input)
     filled_circuit = advent2026.day9.read_circuit(filled_f_path)
 
-    advent2026.day9.fill_circuit(circuit)
+    advent2026.day9.simple_fill_circuit(circuit)
 
     assert circuit == filled_circuit
 
-def test_py_day9_fill_large_circuit(create_input_file):
+def test_py_day9_simple_fill_large_circuit(create_input_file):
     unfilled_circuit_input = (
         "..........\n"
         ".|.F..|...\n"
@@ -105,6 +116,33 @@ def test_py_day9_fill_large_circuit(create_input_file):
     filled_f_path = create_input_file(filled_circuit_input)
     filled_circuit = advent2026.day9.read_circuit(filled_f_path)
 
-    advent2026.day9.fill_circuit(circuit)
+    advent2026.day9.simple_fill_circuit(circuit)
+
+    assert circuit == filled_circuit
+
+def test_py_day9_full_fill_small_circuit(create_input_file):
+    unfilled_circuit_input = (
+        "F-7#F7\n"
+        "L.....\n"
+        "F..JF.\n"
+        "L..7..\n"
+        "F.....\n"
+        "L-J#LJ"
+    )
+    unfilled_f_path = create_input_file(unfilled_circuit_input)
+    circuit = advent2026.day9.read_circuit(unfilled_f_path)
+
+    filled_circuit_input = (
+        "F-7#F7\n"
+        "L7|FJ|\n"
+        "FJLJFJ\n"
+        "L7F7L7\n"
+        "FJ|L7|\n"
+        "L-J#LJ"
+    )
+    filled_f_path = create_input_file(filled_circuit_input)
+    filled_circuit = advent2026.day9.read_circuit(filled_f_path)
+
+    advent2026.day9.full_fill_circuit(circuit)
 
     assert circuit == filled_circuit

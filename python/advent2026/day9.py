@@ -8,7 +8,7 @@ def read_circuit(f_path: pathlib.Path) -> list[str]:
 
     return circuit
 
-def fill_circuit(circuit: list[str]) -> None:
+def simple_fill_circuit(circuit: list[str]) -> None:
     # TODO: naive approach would be to greedily fill each square based on it's neighbors,
     #       keeping track of which squares were filled. Then start another iteration looking
     #       at all squares adjacent to the filled squares in the prior iteration and
@@ -73,6 +73,30 @@ def fill_circuit(circuit: list[str]) -> None:
         if not filled_squares:
             break
 
+def guess_trace(circuit: list[list[str]]) -> None:
+    pass
+
+def circuit_complete(circuit: list[list[str]]) -> bool:
+    for row in circuit:
+        for trace in row:
+            if trace == '.':
+                return False
+
+    return True
+
+def full_fill_circuit(circuit: list[str]) -> None:
+    # NOTE: need to actually come up with an implementation.
+    #       Maybe I try alternately doing deterministic filling and 
+    #       then guessing. Will probably be too slow
+
+    #while not circuit_complete(circuit):
+    #    simple_fill_circuit(circuit)
+    #    guess_trace(circuit)
+
+
+    # TEMP IMPLEMENTATION
+    simple_fill_circuit(circuit)
+
 def score_circuit(circuit: list[str]) -> int:
     row_penalty = 1
     col_penalty = 1000
@@ -96,7 +120,16 @@ def score_circuit(circuit: list[str]) -> int:
             
 def part1(f_path: pathlib.Path) -> str:
     circuit = read_circuit(f_path)
-    fill_circuit(circuit)
+    simple_fill_circuit(circuit)
+    score = score_circuit(circuit)
+
+    return score
+
+def part2(f_path: pathlib.Path) -> str:
+    circuit = read_circuit(f_path)
+
+    # need to fully fill now which I think is recursive
+
     score = score_circuit(circuit)
 
     return score
