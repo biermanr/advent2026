@@ -113,7 +113,7 @@ def min_directions(grid: Grid) -> int:
 
     directions_queue = collections.deque([(0, robots)])
 
-    prior_states = set()
+    prior_states = set(tuple(robots))
 
     while directions_queue:
         num_directions,robots = directions_queue.popleft() # BFS is correct but too slow
@@ -122,9 +122,6 @@ def min_directions(grid: Grid) -> int:
         if is_solved(grid, robots):
             print(f"Done with grid! Had {len(prior_states)} explored states, took {num_directions} directions")
             return num_directions
-
-        prior_states.add(tuple(robots))
-
 
         for direction in ["left", "right", "up", "down"]:
             new_robots = issue_direction(grid, robots, direction)
@@ -142,6 +139,7 @@ def min_directions(grid: Grid) -> int:
             if all_further:
                 continue
 
+            prior_states.add(tuple(new_robots))
             directions_queue.append((num_directions+1, new_robots))
 
     return None
