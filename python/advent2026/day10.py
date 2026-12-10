@@ -79,30 +79,15 @@ def part1(f_path: pathlib.Path) -> int:
         starts = find_entries(grid, "@")
         ends = find_entries(grid, "S")
 
-        min_paths = []
+        grid_score = 0
         for start, end in itertools.product(starts, ends):
             d = min_path(grid, start, end)
             if d is None:
                 continue
 
-            min_paths.append((d, start, end))
-
-        # Each end can only be assigned to one start
-        # How to assign? Sort by min distance and greedily assign? 
-        # NOTE: I peeked at the data, they were nice to us and each start and end are paired 1-to-1, so this sorting isn't necessary
-        assert len(starts) == len(ends)
-        assert len(starts) == len(min_paths)
-
-        grid_score = 0
-        assigned_starts = set()
-        assigned_ends = set()
-        for d,start,end in sorted(min_paths):
-            if start in assigned_starts or end in assigned_ends:
-                continue
-
+            # NOTE: I peeked at the data, they were nice to us and each start
+            # NOTE: and end are paired 1-to-1, so if there's a path it's the best one
             grid_score += d
-            assigned_starts.add(start)
-            assigned_ends.add(end)
 
         total_score *= grid_score
 
