@@ -1,19 +1,6 @@
 import advent2026
 import pytest
 
-@pytest.fixture
-def create_input_file(tmp_path):
-    f = tmp_path / "input.txt"
-
-    def _create_file(program):
-        input_data = (
-            f"{program}\n"
-        )
-        f.write_text(input_data)
-        return f
-
-    return _create_file
-
 def test_py_day7_part1(create_input_file):
     shovel_map = (
         "A is at 10606,13707\n"
