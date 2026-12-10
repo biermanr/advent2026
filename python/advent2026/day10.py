@@ -93,6 +93,73 @@ def part1(f_path: pathlib.Path) -> int:
 
     return total_score
 
+def issue_direction(grid: Grid, robots: list[Point], direction: str) -> list[Point]:
+
+    direction_to_offsets = {
+        "left": (-1, 0),
+        "right": (1, 0),
+        "up": (0, -1),
+        "down": (0, 1),
+    }
+    dx,dy = direction_to_offsets[direction]
+
+    new_robots = []
+
+    for (x,y) in robots:
+        new_x, new_y = x+dx, y+dy 
+        if new_x < 0 or new_x >= len(grid[0]) or new_y < 0 or new_y >= len(grid):
+            new_robots.append((x,y))
+        elif grid[new_y][new_x] == "#":
+            new_robots.append((x,y))
+        else:
+            new_robots.append((new_x,new_y))
+
+    return new_robots
+
+def is_solved(grid: Grid, robots: list[Point]) -> bool:
+    return all(grid[y][x] == "S" for x,y in robots)
+
+def min_directions(grid: Grid) -> int:
+    """Breadth first search returns the minimum number of directions."""
+
+    robots = find_entries(grid, "@")
+
+    directions_queue = collections.deque([(0, robots)])
+
+    prior_states = set()
+
+    while directions_queue:
+        num_directions,robots = directions_queue.popleft()
+
+        if is_solved(grid, robots):
+            return num_directions
+
+        prior_states.add(tuple(robots))
+
+        for direction in ["left", "right", "up", "down"]:
+            new_robots = issue_direction(grid, robots, direction)
+            if tuple(new_robots) not in prior_states:
+                directions_queue.append((num_directions+1, new_robots))
+
+    return None
+
 def part2(f_path: pathlib.Path) -> int:
-    # NOTE: Now each robot responds to each command. Looking at the grid, robots can never collide with each other (very kind of AoC to do this)
-    return 0
+    # NOTE: Now each robot responds to each command. 
+    # NOTE: Looking at the grid, robots can never collide with each other (very kind of AoC to do this)
+    #
+    # NOTE: Thinking I can find the minimal set of directions for each robot to it's end
+    # NOTE: and then try to "align" the steps to each other. Where I'm not able to align them
+    # NOTE: I'll need to add in steps that push one into a wall while the other continues
+    #
+    # NOTE: It's more complicated than that though because a robot is not allowed to ignore directions
+    # NOTE: so I need to "fill" the gaps as well
+    #
+    # NOTE: Maybe instead I can just do a BFS, but now I'm issuing commands and it's ok to issue a direction
+    # NOTE: so long as I haven't been in that situation before for all robots?
+    grids = read_grids(f_path)
+
+    score = 1
+    for grid in grids:
+        score *= min_directions(grid)
+
+    return score

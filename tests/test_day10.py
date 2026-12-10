@@ -32,6 +32,6 @@ grids_input = (
 def test_py_day10_part1(create_input_file):
     assert advent2026.day10.part1(create_input_file(grids_input)) == 28*36*48
 
-@pytest.mark.xfail(reason="Day10 part2 not solved", strict=True)
+#@pytest.mark.xfail(reason="Day10 part2 not solved", strict=True)
 def test_py_day10_part2(create_input_file):
     assert advent2026.day10.part2(create_input_file(grids_input)) == 21*16*34
