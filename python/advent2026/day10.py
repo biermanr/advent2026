@@ -89,6 +89,10 @@ def part1(f_path: pathlib.Path) -> int:
 
         # Each end can only be assigned to one start
         # How to assign? Sort by min distance and greedily assign? 
+        # NOTE: I peeked at the data, they were nice to us and each start and end are paired 1-to-1, so this sorting isn't necessary
+        assert len(starts) == len(ends)
+        assert len(starts) == len(min_paths)
+
         grid_score = 0
         assigned_starts = set()
         assigned_ends = set()
@@ -103,3 +107,7 @@ def part1(f_path: pathlib.Path) -> int:
         total_score *= grid_score
 
     return total_score
+
+def part2(f_path: pathlib.Path) -> int:
+    # NOTE: Now each robot responds to each command. Looking at the grid, robots can never collide with each other (very kind of AoC to do this)
+    return 0
