@@ -70,26 +70,26 @@ def min_path(grid: Grid, start: Point, end: Point) -> int:
             next_points_queue.append((num_steps+1, p))
 
     return None
+
+def steps_to_safety_each_robot(grid: Grid, robots: list[Point]) -> dict[Point, int]:
+    dists = {}
+    ends = find_entries(grid, "S")
+    for start, end in itertools.product(robots, ends):
+        d = min_path(grid, start, end)
+        if d is None:
+            continue
+        dists[(start,end)] = d
+
+    return dists
             
 def part1(f_path: pathlib.Path) -> int:
     grids = read_grids(f_path)
     total_score = 1
 
     for grid in grids:
-        starts = find_entries(grid, "@")
-        ends = find_entries(grid, "S")
-
-        grid_score = 0
-        for start, end in itertools.product(starts, ends):
-            d = min_path(grid, start, end)
-            if d is None:
-                continue
-
-            # NOTE: I peeked at the data, they were nice to us and each start
-            # NOTE: and end are paired 1-to-1, so if there's a path it's the best one
-            grid_score += d
-
-        total_score *= grid_score
+        robots = find_entries(grid, "@")
+        dists = steps_to_safety_each_robot(grid, robots)
+        total_score *= sum(dists.values())
 
     return total_score
 
@@ -123,6 +123,8 @@ def min_directions(grid: Grid) -> int:
     """Breadth first search returns the minimum number of directions."""
 
     robots = find_entries(grid, "@")
+    dists = steps_to_safety_each_robot(grid, robots)
+    ith_robot_to_end = {i:end for (i,(_,end)) in enumerate(dists.keys())}
 
     directions_queue = collections.deque([(0, robots)])
 
@@ -138,10 +140,34 @@ def min_directions(grid: Grid) -> int:
 
         prior_states.add(tuple(robots))
 
+
         for direction in ["left", "right", "up", "down"]:
             new_robots = issue_direction(grid, robots, direction)
-            if tuple(new_robots) not in prior_states:
-                directions_queue.append((num_directions+1, new_robots))
+            if tuple(new_robots) in prior_states:
+                continue
+
+            # NOTE: is it true that the correct next direction will always
+            #       get at least one robot closer to it's solution?
+            #
+            # NOTE: I guess not, I'm running out of directions with "<"
+            #       but "<=" seems to be working. It's slower though because
+            #       I have to keep solving the maze? Instead I could annotate
+            #       the grid with the distance from safety for each robot and
+            #       then it's just a quick lookup
+            #
+            #any_closer = False
+            #for i in range(len(robots)):
+            #    end = ith_robot_to_end[i]
+            #    d = min_path(grid, robots[i], end)
+            #    nd = min_path(grid, new_robots[i], end)
+            #    if nd <= d:
+            #        any_closer = True
+            #        break
+
+            #if not any_closer:
+            #    continue
+
+            directions_queue.append((num_directions+1, new_robots))
 
     return None
 
