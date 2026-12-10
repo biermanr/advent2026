@@ -35,61 +35,47 @@ def find_entries(grid: Grid, search: str) -> list[Point]:
 
 def print_grid(grid: Grid) -> None:
     for r in grid:
-        print("".join(r))
+        print("".join(map(str,r)))
 
 def possible_next_points(grid: Grid, point: Point) -> list[Point]:
     x,y = point
+    ok_squares = {".", "@"}
 
     next_points = []
-    if x > 0 and grid[y][x-1] != "#":
+    if x > 0 and grid[y][x-1] in ok_squares:
         next_points.append((x-1, y))
-    if y > 0 and grid[y-1][x] != "#":
+    if y > 0 and grid[y-1][x] in ok_squares:
         next_points.append((x, y-1))
-    if y < len(grid)-1 and grid[y+1][x] != "#":
+    if y < len(grid)-1 and grid[y+1][x] in ok_squares:
         next_points.append((x, y+1))
-    if x < len(grid[0])-1 and grid[y][x+1] != "#":
+    if x < len(grid[0])-1 and grid[y][x+1] in ok_squares:
         next_points.append((x+1, y))
 
     return next_points
 
-def min_path(grid: Grid, start: Point, end: Point) -> int:
-    """Breadth first search returns the number of steps or None if no path exists."""
+def flood_fill(grid: Grid) -> Grid:
+    safety_points = find_entries(grid, "S")
+    flood_grid = copy.deepcopy(grid)
 
-    # Copy the grid and modify the copy to mark visited squares
-    visited_grid = copy.deepcopy(grid)
-    next_points_queue = collections.deque((1,p) for p in possible_next_points(visited_grid, start))
+    next_points_queue = collections.deque((0,s) for s in safety_points)
 
     while next_points_queue:
-        num_steps,(x,y) = next_points_queue.popleft()
-        if (x,y) == end:
-            return num_steps
+        d,(x,y) = next_points_queue.popleft()
+        flood_grid[y][x] = d
 
-        visited_grid[y][x] = "#"
+        for p in possible_next_points(flood_grid, (x,y)):
+            next_points_queue.append((d+1, p))
 
-        for p in possible_next_points(visited_grid, (x,y)):
-            next_points_queue.append((num_steps+1, p))
-
-    return None
-
-def steps_to_safety_each_robot(grid: Grid, robots: list[Point]) -> dict[Point, int]:
-    dists = {}
-    ends = find_entries(grid, "S")
-    for start, end in itertools.product(robots, ends):
-        d = min_path(grid, start, end)
-        if d is None:
-            continue
-        dists[(start,end)] = d
-
-    return dists
+    return flood_grid
             
 def part1(f_path: pathlib.Path) -> int:
     grids = read_grids(f_path)
     total_score = 1
 
     for grid in grids:
+        flood_grid = flood_fill(grid)
         robots = find_entries(grid, "@")
-        dists = steps_to_safety_each_robot(grid, robots)
-        total_score *= sum(dists.values())
+        total_score *= sum(flood_grid[y][x] for x,y in robots)
 
     return total_score
 
@@ -123,8 +109,7 @@ def min_directions(grid: Grid) -> int:
     """Breadth first search returns the minimum number of directions."""
 
     robots = find_entries(grid, "@")
-    dists = steps_to_safety_each_robot(grid, robots)
-    ith_robot_to_end = {i:end for (i,(_,end)) in enumerate(dists.keys())}
+    flood_grid = flood_fill(grid)
 
     directions_queue = collections.deque([(0, robots)])
 
@@ -146,26 +131,16 @@ def min_directions(grid: Grid) -> int:
             if tuple(new_robots) in prior_states:
                 continue
 
-            # NOTE: is it true that the correct next direction will always
-            #       get at least one robot closer to it's solution?
-            #
-            # NOTE: I guess not, I'm running out of directions with "<"
-            #       but "<=" seems to be working. It's slower though because
-            #       I have to keep solving the maze? Instead I could annotate
-            #       the grid with the distance from safety for each robot and
-            #       then it's just a quick lookup
-            #
-            #any_closer = False
-            #for i in range(len(robots)):
-            #    end = ith_robot_to_end[i]
-            #    d = min_path(grid, robots[i], end)
-            #    nd = min_path(grid, new_robots[i], end)
-            #    if nd <= d:
-            #        any_closer = True
-            #        break
+            # NOTE: If the next direction will move all robots
+            #       further from their correct path then we can skip it
+            all_further = True
+            for (x,y), (nx,ny) in zip(robots, new_robots):
+                if flood_grid[ny][nx] <= flood_grid[y][x]:
+                    all_further = False
+                    break
 
-            #if not any_closer:
-            #    continue
+            if all_further:
+                continue
 
             directions_queue.append((num_directions+1, new_robots))
 
@@ -178,6 +153,9 @@ def part2(f_path: pathlib.Path) -> int:
     score = 1
     print("")
     for grid in grids:
-        score *= min_directions(grid)
+        grid_score = min_directions(grid)
+        print("")
+        print(f"Score {grid_score}")
+        score *= grid_score
 
     return score
