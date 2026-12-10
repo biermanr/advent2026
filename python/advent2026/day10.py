@@ -129,9 +129,11 @@ def min_directions(grid: Grid) -> int:
     prior_states = set()
 
     while directions_queue:
-        num_directions,robots = directions_queue.popleft()
+        num_directions,robots = directions_queue.popleft() # BFS is correct but too slow
+        #num_directions,robots = directions_queue.pop() # DFS is fast enough but gives the wrong answer
 
         if is_solved(grid, robots):
+            print(f"Done with grid! Had {len(prior_states)} explored states, took {num_directions} directions")
             return num_directions
 
         prior_states.add(tuple(robots))
@@ -144,21 +146,11 @@ def min_directions(grid: Grid) -> int:
     return None
 
 def part2(f_path: pathlib.Path) -> int:
-    # NOTE: Now each robot responds to each command. 
-    # NOTE: Looking at the grid, robots can never collide with each other (very kind of AoC to do this)
-    #
-    # NOTE: Thinking I can find the minimal set of directions for each robot to it's end
-    # NOTE: and then try to "align" the steps to each other. Where I'm not able to align them
-    # NOTE: I'll need to add in steps that push one into a wall while the other continues
-    #
-    # NOTE: It's more complicated than that though because a robot is not allowed to ignore directions
-    # NOTE: so I need to "fill" the gaps as well
-    #
-    # NOTE: Maybe instead I can just do a BFS, but now I'm issuing commands and it's ok to issue a direction
-    # NOTE: so long as I haven't been in that situation before for all robots?
+
     grids = read_grids(f_path)
 
     score = 1
+    print("")
     for grid in grids:
         score *= min_directions(grid)
 
