@@ -140,6 +140,20 @@ def part2(f_path: pathlib.Path) -> int:
     #       so then we can take their union for the a1b1 node without re-exploring the edges.
     # 
     #       Summary of the idea is that we reach all the down, then build knowledge as we go back up
+    #
+    # NOTE: Actually I don't think this helps. My current approach is to keep a set of all possible values
+    #       in a BFS at each level. All of these values are going to lead to at least 1 solution and the
+    #       calculations were already getting slow. I'll end up storing the same amount of data if I
+    #       do the tree-based approach since I'll still be building a unique set of solutions 
+    #
+    # NOTE: Actually, while letting the naive solution run for a while, I see that the number of possible solutions increases
+    #       AND decreases! For example at instruction 83 there are 63,258,020 elements in the set, but then at instruction
+    #       84 there are only 58,943,750 to explore. How can this be happening? I thought each element of the set was guaranteed
+    #       to have at least one prior element? Oh, it is, but many elements in the prior set could all point to the same prior element
+    #      
+    #       If this is true, then the BFS would be better since we are finding the final answers immediately then building back.
+    #       This should guarantee that we explore the minimal sample space I believe, but can't prove right now.
+
 
     computer = Computer(f_path)
     return computer.naive_reverse_pass()
