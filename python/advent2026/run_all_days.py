@@ -29,7 +29,8 @@ def main():
         (7, "python", [py_advent2026.day7.part1, py_advent2026.day7.part2]),
         (8, "python", [py_advent2026.day8.part1, py_advent2026.day8.part2]),
         (9, "python", [py_advent2026.day9.part1]), #py_advent2026.day9.part2]), #Didn't solve Day9p2 yet
-        (10, "python", [py_advent2026.day10.part1, py_advent2026.day10.part2]),
+        (10, "python", [py_advent2026.day10.part1]), #py_advent2026.day10.part2]), #Didn't solve Day10p2 yet. Too slow in real input
+        (11, "python", [py_advent2026.day11.part1])#, py_advent2026.day11.part2]),
     ]
 
     for day, language, funcs in days:
