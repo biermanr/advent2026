@@ -1,4 +1,5 @@
 import pathlib
+import functools
 
 class Instruction:
     def __init__(self, l: str):
@@ -97,6 +98,7 @@ class Computer:
         instructions = self.instructions[::-1]
 
 
+        functools.cache
         def _recur(acc: int, depth: int) -> set[int]:
             node_set = set()
             priors = instructions[depth].priors(acc)
