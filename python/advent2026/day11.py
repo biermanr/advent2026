@@ -83,7 +83,6 @@ class Computer:
         priors = set()
 
         for i,instruction in enumerate(self.instructions[::-1]):
-            print(f"At instruction {i} there are {len(currents)} to explore")
             for current in currents:
                 priors.update(instruction.priors(current))
 
@@ -98,7 +97,7 @@ class Computer:
         instructions = self.instructions[::-1]
 
 
-        functools.cache
+        @functools.lru_cache
         def _recur(acc: int, depth: int) -> set[int]:
             node_set = set()
             priors = instructions[depth].priors(acc)
@@ -175,11 +174,15 @@ def part2(f_path: pathlib.Path) -> int:
     #      
     #       If this is true, then the BFS would be better since we are finding the final answers immediately then building back.
     #       This should guarantee that we explore the minimal sample space I believe, but can't prove right now.
+    #
+    #       Revisiting this. It's not that many elements in the current set all point to the same prior element, I believe only
+    #       at most two current elements can point to a single prior element, but multiple of these pairwise collapsings could be
+    #       occuring which is leading to the significant decrease in elements that need to be tracked
 
 
     computer = Computer(f_path)
-    #naive_answer = computer.naive_reverse_pass()
-    recur_answer = computer.recursive_reverse_pass()
+    naive_answer = computer.naive_reverse_pass()
+    #recur_answer = len(computer.recursive_reverse_pass())
 
-    return len(recur_answer)
+    return naive_answer
 
