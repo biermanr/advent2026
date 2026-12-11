@@ -114,5 +114,32 @@ def part2(f_path: pathlib.Path) -> int:
     #    except that this will overcount situations where after two steps we reach the same number from two paths.
     #  - Simply storing all observed values is likely not possible since 2^n scales so fast
     #  - Maybe instead we can find out how often we end up at the same state and use that to dedup the counts?
+    #
+    # NOTE: Maybe I can just do a DFS to build a tree to the "final original" values keeping track of how many
+    #       solutions each node further down has? This would require getting a complete "lowest" level, which
+    #       is just as hard as trying every level? No, not necessarily. 
+    #
+    #       Let's say there are only 4 instructions that have a possibility of branching (A, B, C, D).
+    #       For a given acc, each of these will produce either one or two prior accs. For example
+    #       a1b1c1d1 is the frist output result of applying D to the acc a1b1c1. a1b1c1d2 is the other
+    #       possible result
+    #
+    #       2026 -> a1 -> a1b1 -> a1b1c1 -> a1b1c1d1
+    #          |             |         |
+    #          |             |         L -> a1b1c1d2
+    #          |             |
+    #          |             L -> a1b1c2 -> a1b1c2d1
+    #          |                       |
+    #          |                       L -> a1b1c2d2
+    #          |
+    #          L -> a2
+    #
+    #       
+    #       At this point we know a1b1c1 can't have any more output nodes. Same for a1b1c2.
+    #       We can say that the seen results of a1b1c1 are {a1b1c1d1, a1b1c1d2} and a1b1c2 are {a1b1c2d1, a1b1c2d2}
+    #       so then we can take their union for the a1b1 node without re-exploring the edges.
+    # 
+    #       Summary of the idea is that we reach all the down, then build knowledge as we go back up
+
     computer = Computer(f_path)
     return computer.naive_reverse_pass()
