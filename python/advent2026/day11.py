@@ -91,6 +91,26 @@ class Computer:
 
         return len(currents)
 
+    def recursive_reverse_pass(self) -> int:
+        """Part 2 reverse pass DFS build sets of solutions and intersect them up"""
+
+        instructions = self.instructions[::-1]
+
+
+        def _recur(acc: int, depth: int) -> set[int]:
+            node_set = set()
+            priors = instructions[depth].priors(acc)
+
+            if depth == len(instructions)-1:
+                return set(priors)
+
+            for prior in instructions[depth].priors(acc):
+                node_set.update(_recur(prior, depth+1))
+
+            return node_set
+
+        return _recur(self.acc, 0)
+
 
 def part1(f_path: pathlib.Path) -> int:
     computer = Computer(f_path)
@@ -156,4 +176,8 @@ def part2(f_path: pathlib.Path) -> int:
 
 
     computer = Computer(f_path)
-    return computer.naive_reverse_pass()
+    #naive_answer = computer.naive_reverse_pass()
+    recur_answer = computer.recursive_reverse_pass()
+
+    return len(recur_answer)
+
