@@ -97,19 +97,22 @@ def part1(f_path: pathlib.Path) -> int:
     return computer.forward_pass()
 
 def part2(f_path: pathlib.Path) -> int:
-    # NOTE: need to count the number of possible starting states
-    # NOTE: that would result in a final value of 2026
+    # NOTE: Update after getting the naive implementation working
+    #  - The code is kind of ugly, but works. Have a class with basically a part1 and part2 method 
+    #  - Took me a while to realize that even if an instruction has a conditional, it doesn't
+    #    definitely mean there will be a branch occurring. For example the only possible prior
+    #    of "acc = acc + 6 if acc < 2030" is 2020. 2026 doesn't work because it would have been
+    #    advanced to 2032 since it's less than 2030.
+    #  - So there's actually less branching than I realized, but it's still too much for the naive solution
+    #    of keeping track of all the possibilities after each instruction
     #
-    # NOTE: Naively we can work backwards, keeping track of all values
-    # NOTE: we've hit. This scales as 2^n where n is the number of conditional steps
-    #
-    # NOTE: Plan is:
-    # NOTE: (1) Write a function that parses the directions since that will be required by both parts
-    # NOTE: (2) Write a naive part2 solution that should be fast enough on the example data, but not the actual data
-    # NOTE: (3) Start thinking of a better solution
-    # NOTE:     - Initial thoughts are that naively the answer is always 2^n where n is the number of conditional steps
-    # NOTE:       except that this will overcount situations where after two steps we reach the same number from two paths.
-    # NOTE:     - Simply storing all observed values is likely not possible since 2^n scales so fast
-    # NOTE:     - Maybe instead we can find out how often we end up at the same state and use that to dedup the counts?
+    #  - Every possibility after instruction i will have had at least 1 and at most 2
+    #    prior possible values from before the instruction.
+    #  
+    # NOTE: Start thinking of a better solution
+    #  - Initial thoughts are that naively the answer is always 2^n where n is the number of conditional steps
+    #    except that this will overcount situations where after two steps we reach the same number from two paths.
+    #  - Simply storing all observed values is likely not possible since 2^n scales so fast
+    #  - Maybe instead we can find out how often we end up at the same state and use that to dedup the counts?
     computer = Computer(f_path)
     return computer.naive_reverse_pass()

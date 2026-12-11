@@ -49,3 +49,50 @@ def test_py_day11_part2_single_branch_step(create_input_file):
         "acc = acc + -6 if acc > 2030"
     )
     assert advent2026.day11.part2(create_input_file(simple_input)) == 2
+
+def test_py_day11_part2_two_step_case1(create_input_file):
+    """Two step splitting case.
+
+    Backwards flow
+    - Start at ACC={2026}
+    - After first instruction ACC={2026, 2032}
+    - After second instruction ACC={2024, 2030}
+    """
+
+    simple_input = (
+        "acc = acc + 2 if acc > 2020\n" # RHS ACC is {2026, 2032} at this point
+        "acc = acc + -6 if acc > 2030"  # RHS ACC is only 2026 at this point
+    )
+    assert advent2026.day11.part2(create_input_file(simple_input)) == 2
+
+def test_py_day11_part2_two_step_case2(create_input_file):
+    """Two step splitting case.
+
+    Backwards flow
+    - Start at ACC={2026}
+    - After first instruction ACC={2026, 2032}
+    - After second instruction ACC={2024, 2030, 2032}
+    """
+
+    simple_input = (
+        "acc = acc + 2 if acc < 2032\n" # RHS ACC is {2026, 2032} at this point
+        "acc = acc + -6 if acc > 2030"  # RHS ACC is only 2026 at this point
+    )
+    assert advent2026.day11.part2(create_input_file(simple_input)) == 3
+
+def test_py_day11_part2_three_step_case1(create_input_file):
+    """Two step splitting case.
+
+    Backwards flow
+    - Start at ACC={2026}
+    - After first instruction ACC={2026, 2032}
+    - After second instruction ACC={2020, 2026, 2032}
+    - After third instruction ACC={2020, 2024, 2032, 2038}
+    """
+
+    simple_input = (
+        "acc = acc + -6 if acc > 2024\n"  # RHS ACC is {2020, 2026, 2032}
+        "acc = acc + 6 if acc < 2032\n"   # RHS ACC is {2026, 2032} at this point
+        "acc = acc + -6 if acc > 2030"    # RHS ACC is only 2026 at this point
+    )
+    assert advent2026.day11.part2(create_input_file(simple_input)) == 4
